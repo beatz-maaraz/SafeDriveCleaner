@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "SafeDriveCleaner/3.0.0": {
+        "runtime": {
+          "SafeDriveCleaner.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "SafeDriveCleaner/3.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
