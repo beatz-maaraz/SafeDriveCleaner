@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v10.0": {},
     ".NETCoreApp,Version=v10.0/win-x64": {
-      "SafeDriveCleaner/3.0.0": {
+      "SafeDriveCleaner/3.3.0": {
         "runtime": {
           "SafeDriveCleaner.dll": {}
         }
@@ -15,7 +15,7 @@
     }
   },
   "libraries": {
-    "SafeDriveCleaner/3.0.0": {
+    "SafeDriveCleaner/3.3.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

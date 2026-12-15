@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SafeDriveCleaner.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ff5f29c0142750a8ad0007bcf6e61f85ee010506")]
 [assembly: System.Reflection.AssemblyProductAttribute("SafeDriveCleaner.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SafeDriveCleaner.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

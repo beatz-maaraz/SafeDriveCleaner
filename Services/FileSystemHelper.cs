@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.IO.Enumeration;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using SafeDriveCleaner.Models;
@@ -101,44 +102,45 @@ public static class FileSystemHelper
             return (0, 0, DateTime.MinValue);
         }
 
-        var stack = new Stack<string>();
-        stack.Push(path);
-
-        while (stack.Count > 0)
+        var enumOptions = new EnumerationOptions
         {
-            ct.ThrowIfCancellationRequested();
-            var current = stack.Pop();
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint,
+            BufferSize = 16384
+        };
 
-            try
+        try
+        {
+            var enumerable = new FileSystemEnumerable<(long Length, DateTime LastWriteUtc)>(
+                path,
+                (ref FileSystemEntry entry) => (entry.Length, entry.LastWriteTimeUtc.UtcDateTime),
+                enumOptions)
             {
-                var dirInfo = new DirectoryInfo(current);
-                foreach (var file in dirInfo.EnumerateFiles())
+                ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory,
+                ShouldRecursePredicate = (ref FileSystemEntry entry) =>
                 {
                     ct.ThrowIfCancellationRequested();
-                    try
-                    {
-                        totalBytes += file.Length;
-                        fileCount++;
-                        if (file.LastWriteTime > latest) latest = file.LastWriteTime;
-                    }
-                    catch
-                    {
-                        // Ignore inaccessible/transient file metadata errors.
-                    }
+                    return (entry.Attributes & FileAttributes.ReparsePoint) == 0;
                 }
+            };
 
-                foreach (var sub in dirInfo.EnumerateDirectories())
-                {
-                    if ((sub.Attributes & FileAttributes.ReparsePoint) == 0)
-                    {
-                        stack.Push(sub.FullName);
-                    }
-                }
-            }
-            catch
+            foreach (var item in enumerable)
             {
-                // Ignore protected system directories.
+                ct.ThrowIfCancellationRequested();
+                totalBytes += item.Length;
+                fileCount++;
+                var localTime = item.LastWriteUtc.ToLocalTime();
+                if (localTime > latest) latest = localTime;
             }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            // Ignore inaccessible/protected directories.
         }
 
         return (totalBytes, fileCount, latest);

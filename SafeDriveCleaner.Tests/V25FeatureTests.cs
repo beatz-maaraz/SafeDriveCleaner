@@ -121,6 +121,43 @@ public sealed class V25FeatureTests : IDisposable
         Assert.False(File.Exists(reportPath));
     }
 
+    [Fact]
+    public void SummarizeTree_AndGearIcon_ProduceExpectedMetrics()
+    {
+        var now = DateTime.Now;
+        var root = new DriveTreeNode { Name = @"C:\", FullPath = @"C:\", SizeBytes = 1000, FileCount = 10, LastModified = now, CategoryTag = "Drive Root" };
+        root.Children.Add(new DriveTreeNode { Name = "node_modules", FullPath = @"C:\proj\node_modules", SizeBytes = 300, FileCount = 3, LastModified = now, CategoryTag = "Build Bloat" });
+        root.Children.Add(new DriveTreeNode { Name = ".ollama", FullPath = @"C:\Users\.ollama", SizeBytes = 400, FileCount = 2, LastModified = now, CategoryTag = "AI / Models" });
+        root.Children.Add(new DriveTreeNode { Name = "Windows", FullPath = @"C:\Windows", SizeBytes = 250, FileCount = 5, LastModified = now, CategoryTag = "Protected OS" });
+
+        var (bloat, aiSdk, os, count) = DriveTreeScannerService.SummarizeTree(root);
+        Assert.Equal(300, bloat);
+        Assert.Equal(400, aiSdk);
+        Assert.Equal(250, os);
+        Assert.Equal(1, count);
+
+        var gear = new GlyphToGeometryConverter().Convert("\uE713", typeof(Geometry), null!, CultureInfo.InvariantCulture) as Geometry;
+        Assert.NotNull(gear);
+        Assert.True(gear!.Bounds.Width > 18);
+    }
+
+    [Fact]
+    public void BulkObservableCollection_AndHistoryConverters_WorkCorrectly()
+    {
+        var bulk = new BulkObservableCollection<int>();
+        int events = 0;
+        bulk.CollectionChanged += (_, _) => events++;
+
+        bulk.ReplaceAll([1, 2, 3, 4, 5]);
+        Assert.Equal(5, bulk.Count);
+        Assert.Equal(1, events); // Single Reset event for all 5 items
+
+        var fg = new HistoryKindToForegroundConverter().Convert("Cleaned", typeof(Brush), null!, CultureInfo.InvariantCulture) as SolidColorBrush;
+        var bg = new HistoryKindToBackgroundConverter().Convert("Cleaned", typeof(Brush), null!, CultureInfo.InvariantCulture) as SolidColorBrush;
+        Assert.NotNull(fg);
+        Assert.NotNull(bg);
+    }
+
     public void Dispose()
     {
         try

@@ -10,6 +10,8 @@
         <conv:TreeTagToBackgroundConverter x:Key="TreeTagBgConverter"/>
         <conv:AppIconConverter x:Key="AppIconConverter"/>
         <conv:GlyphToGeometryConverter x:Key="GlyphToGeoConverter"/>
+        <conv:HistoryKindToForegroundConverter x:Key="HistoryKindFgConverter"/>
+        <conv:HistoryKindToBackgroundConverter x:Key="HistoryKindBgConverter"/>
 
         <BitmapImage x:Key="AppIconSmall" UriSource="pack://application:,,,/Assets/app.ico" DecodePixelWidth="44" CacheOption="OnLoad"/>
 
@@ -44,7 +46,7 @@
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter/>
                         </Border>
@@ -137,16 +139,22 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="4"
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5"
                                     Background="{DynamicResource BgControl}"
                                     BorderBrush="{DynamicResource FgSecondary}"
                                     BorderThickness="1.2"
                                     VerticalAlignment="Center">
-                                <TextBlock x:Name="CheckGlyph" Text="&#xE73E;"
-                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="11" Foreground="{DynamicResource AccentText}" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="Collapsed"/>
+                                <Path x:Name="CheckGlyph"
+                                      Data="M 3.5,9.5 L 7.5,13.5 L 15.5,5"
+                                      Stroke="{DynamicResource AccentText}"
+                                      StrokeThickness="2.2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="11" Height="11"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="Collapsed"/>
                             </Border>
                             <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -175,16 +183,22 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <Border Width="28" Height="28" Background="Transparent">
-                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="4"
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5"
                                     Background="{DynamicResource BgControl}"
                                     BorderBrush="{DynamicResource FgSecondary}"
                                     BorderThickness="1.2"
                                     HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock x:Name="CheckGlyph" Text="&#xE73E;"
-                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="11" Foreground="{DynamicResource AccentText}" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="Collapsed"/>
+                                <Path x:Name="CheckGlyph"
+                                      Data="M 3.5,9.5 L 7.5,13.5 L 15.5,5"
+                                      Stroke="{DynamicResource AccentText}"
+                                      StrokeThickness="2.2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="11" Height="11"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="Collapsed"/>
                             </Border>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -257,7 +271,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="ItemBg" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4" Margin="2,1">
+                        <Border x:Name="ItemBg" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6" Margin="2,1">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -293,13 +307,23 @@
                                           BorderThickness="{TemplateBinding BorderThickness}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                                        <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
                                             <Grid Margin="10,5,8,5">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                <Path Grid.Column="1"
+                                                      Data="M 6,9 L 12,15 L 18,9"
+                                                      Stroke="{DynamicResource FgSecondary}"
+                                                      StrokeThickness="2.0"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      Width="10" Height="10"
+                                                      Stretch="Uniform"
+                                                      VerticalAlignment="Center"
+                                                      Margin="8,0,0,0"/>
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -321,7 +345,7 @@
                                 <Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="240"
                                         Background="{DynamicResource BgCard}"
                                         BorderBrush="{DynamicResource BorderCard}"
-                                        BorderThickness="1" CornerRadius="6" Margin="0,3,0,0" Padding="2">
+                                        BorderThickness="1" CornerRadius="10" Margin="0,4,0,0" Padding="4">
                                     <ScrollViewer SnapsToDevicePixels="True">
                                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
                                     </ScrollViewer>
@@ -351,7 +375,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="5"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -402,10 +426,10 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
+                                CornerRadius="8">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
-                                <Border x:Name="FocusBar" Height="2" VerticalAlignment="Bottom" CornerRadius="0,0,5,5" Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                                <Border x:Name="FocusBar" Height="2" VerticalAlignment="Bottom" CornerRadius="0,0,7,7" Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -441,7 +465,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
+                                CornerRadius="8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="34"/>
@@ -471,7 +495,7 @@
                                               Grid.Column="1"
                                               Margin="{TemplateBinding Padding}"
                                               VerticalAlignment="Center"/>
-                                <Border x:Name="FocusBar" Grid.ColumnSpan="2" Height="2" VerticalAlignment="Bottom" CornerRadius="0,0,5,5" Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                                <Border x:Name="FocusBar" Grid.ColumnSpan="2" Height="2" VerticalAlignment="Bottom" CornerRadius="0,0,7,7" Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -486,6 +510,77 @@
                                 <Setter TargetName="FocusBar" Property="Visibility" Value="Visible"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Smooth Rounded ProgressBar (with Indeterminate animation) -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Background" Value="{DynamicResource BgControl}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="5" ClipToBounds="True">
+                            <Grid>
+                                <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="5"/>
+                                <Border x:Name="IndeterminatePill"
+                                        Width="54"
+                                        HorizontalAlignment="Left"
+                                        Background="{TemplateBinding Foreground}"
+                                        CornerRadius="5"
+                                        Visibility="Collapsed">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform x:Name="IndetSlide" X="-54"/>
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsIndeterminate" Value="True">
+                                <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="IndeterminatePill" Property="Visibility" Value="Visible"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard x:Name="IndetAnim">
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetName="IndetSlide" Storyboard.TargetProperty="X" From="-54" To="180" Duration="0:0:1.15">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="IndetAnim"/>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Smooth Rounded ListBox -->
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource FgPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderCard}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                ClipToBounds="True">
+                            <ScrollViewer Padding="{TemplateBinding Padding}" Focusable="False">
+                                <ItemsPresenter/>
+                            </ScrollViewer>
+                        </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

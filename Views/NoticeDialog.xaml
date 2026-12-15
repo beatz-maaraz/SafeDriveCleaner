@@ -11,7 +11,7 @@
         ShowInTaskbar="False">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="42"
-                        CornerRadius="8"
+                        CornerRadius="12"
                         GlassFrameThickness="0"
                         ResizeBorderThickness="0"
                         UseAeroCaptionButtons="False"/>
@@ -51,10 +51,25 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="IconGlyph" Grid.Column="0" Text="&#xE946;"
-                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                       FontSize="22" Foreground="{DynamicResource AccentBrush}"
-                       VerticalAlignment="Top" Margin="0,2,14,0"/>
+            <Border x:Name="IconBadge"
+                    Grid.Column="0"
+                    Width="36" Height="36"
+                    CornerRadius="18"
+                    Background="{DynamicResource BgControl}"
+                    VerticalAlignment="Top"
+                    Margin="0,0,14,0">
+                <Path x:Name="IconPath"
+                      Data="M 12,2.5 A 9.5,9.5 0 1 0 12,21.5 A 9.5,9.5 0 1 0 12,2.5 M 12,11 V 16 M 12,7.8 V 8.2"
+                      Stroke="{DynamicResource AccentBrush}"
+                      StrokeThickness="2.2"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      Width="18" Height="18"
+                      Stretch="Uniform"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"/>
+            </Border>
 
             <StackPanel Grid.Column="1">
                 <TextBlock x:Name="HeadingText" Text="Notice" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>

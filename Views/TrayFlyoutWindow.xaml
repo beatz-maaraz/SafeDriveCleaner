@@ -11,7 +11,7 @@
         Foreground="{DynamicResource FgPrimary}">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0"
-                        CornerRadius="8"
+                        CornerRadius="12"
                         GlassFrameThickness="0"
                         ResizeBorderThickness="0"
                         UseAeroCaptionButtons="False"/>
@@ -29,7 +29,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -67,13 +67,13 @@
         </StackPanel.RenderTransform>
 
         <!-- Header -->
-        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="10,9" Margin="2,2,2,8">
+        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,9" Margin="2,2,2,8">
             <DockPanel>
                 <Image Source="{StaticResource AppIconSmall}" Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock x:Name="FreeSpaceChip" DockPanel.Dock="Right" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="SafeDrive Cleaner" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                    <TextBlock Text="v3.0" FontSize="10.5" Foreground="{DynamicResource FgSecondary}"/>
+                    <TextBlock Text="v3.3" FontSize="10.5" Foreground="{DynamicResource FgSecondary}"/>
                 </StackPanel>
             </DockPanel>
         </Border>

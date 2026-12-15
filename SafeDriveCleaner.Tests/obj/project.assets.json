@@ -394,7 +394,7 @@
           "build/net8.0/xunit.runner.visualstudio.props": {}
         }
       },
-      "SafeDriveCleaner/2.0.0": {
+      "SafeDriveCleaner/3.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "compile": {
@@ -917,7 +917,7 @@
         "xunit.runner.visualstudio.nuspec"
       ]
     },
-    "SafeDriveCleaner/2.0.0": {
+    "SafeDriveCleaner/3.0.0": {
       "type": "project",
       "path": "../SafeDriveCleaner.csproj",
       "msbuildProject": "../SafeDriveCleaner.csproj"
@@ -926,7 +926,7 @@
   "projectFileDependencyGroups": {
     "net10.0-windows": [
       "Microsoft.NET.Test.Sdk >= 17.14.1",
-      "SafeDriveCleaner >= 2.0.0",
+      "SafeDriveCleaner >= 3.0.0",
       "coverlet.collector >= 6.0.4",
       "xunit >= 2.9.3",
       "xunit.runner.visualstudio >= 3.1.4"
@@ -976,7 +976,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0-windows": {
@@ -1019,7 +1019,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

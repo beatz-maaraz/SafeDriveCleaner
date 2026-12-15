@@ -24,17 +24,20 @@ public partial class MainWindow : Window
     private readonly AppUpdateService _updateService = new();
 
     private readonly ObservableCollection<DriveTreeNode> _treeRoots = [];
-    private readonly ObservableCollection<CleanupCandidate> _cacheItems = [];
-    private readonly ObservableCollection<CleanupCandidate> _orphanItems = [];
-    private readonly ObservableCollection<InstalledAppInfo> _installedApps = [];
-    private readonly ObservableCollection<CleanupCandidate> _largeItems = [];
-    private readonly ObservableCollection<FolderOverviewItem> _overviewItems = [];
-    private readonly ObservableCollection<FolderOverviewItem> _appOverlaps = [];
-    private readonly ObservableCollection<DuplicateFileItem> _duplicateItems = [];
+    private readonly BulkObservableCollection<CleanupCandidate> _cacheItems = [];
+    private readonly BulkObservableCollection<CleanupCandidate> _orphanItems = [];
+    private readonly BulkObservableCollection<InstalledAppInfo> _installedApps = [];
+    private readonly BulkObservableCollection<CleanupCandidate> _largeItems = [];
+    private readonly BulkObservableCollection<FolderOverviewItem> _overviewItems = [];
+    private readonly BulkObservableCollection<FolderOverviewItem> _appOverlaps = [];
+    private readonly BulkObservableCollection<DuplicateFileItem> _duplicateItems = [];
+    private readonly BulkObservableCollection<HistoryEntry> _historyItems = [];
     private readonly List<DuplicateGroup> _duplicateGroups = [];
+    private readonly List<CleanupCandidate> _allCacheItems = [];
     private readonly List<InstalledAppInfo> _allInstalledApps = [];
     private readonly List<CleanupCandidate> _allOrphanViewItems = [];
     private readonly List<CleanupCandidate> _allLargeItems = [];
+    private readonly List<HistoryEntry> _allHistory = [];
 
     private readonly TrayService _trayService;
     private AppSettings _settings;
@@ -42,8 +45,12 @@ public partial class MainWindow : Window
     private bool _isExplicitExit;
     private string? _lastSelectedExplorerPath;
     private string? _pendingInstallerPath;
+    private string _cacheFilter = "All";
+    private string _treeFilter = "All";
     private string _orphanFilter = "All";
     private string _largeFilter = "All";
+    private string _historyFilter = "All";
+    private DriveTreeNode? _fullTreeRoot;
     private CancellationTokenSource? _cts;
     private System.Windows.Threading.DispatcherTimer? _ramTimer;
     private long _sessionReclaimedBytes;
@@ -62,6 +69,7 @@ public partial class MainWindow : Window
         OverviewGrid.ItemsSource = _overviewItems;
         AppOverlapsGrid.ItemsSource = _appOverlaps;
         DuplicateGrid.ItemsSource = _duplicateItems;
+        HistoryGrid.ItemsSource = _historyItems;
 
         _trayService = new TrayService(
             onOpenRequested: () => Dispatcher.Invoke(RestoreFromTray),
@@ -78,7 +86,7 @@ public partial class MainWindow : Window
 
         LoadSettingsIntoUi();
         Loaded += OnWindowLoaded;
-        AddLog("SafeDrive Cleaner v3.0 ready.");
+        AddLog("SafeDrive Cleaner v3.3 ready.", "System");
     }
 
     private async void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -118,7 +126,7 @@ public partial class MainWindow : Window
                 await ScanTreeInternalAsync(progress, ct);
                 RefreshAppOverlaps();
                 SaveCurrentScanReport();
-                StatusText.Text = $"Deep scan ready & report saved: {_cacheItems.Count} caches, {_allOrphanViewItems.Count} app/EXE items, {_allLargeItems.Count} large files.";
+                StatusText.Text = $"Deep scan ready & report saved: {_allCacheItems.Count} caches, {_allOrphanViewItems.Count} app/EXE items, {_allLargeItems.Count} large files.";
             });
             if (_settings.AutoTrimMemory) MemoryManager.TrimMemory(compactLargeObjectHeap: false);
             UpdateRamMeter();
@@ -387,15 +395,15 @@ public partial class MainWindow : Window
 
     private void UpdateOverviewCards()
     {
-        SetBadge(BadgeCaches, BadgeCachesText, _cacheItems.Count);
+        SetBadge(BadgeCaches, BadgeCachesText, _allCacheItems.Count);
         SetBadge(BadgeOrphans, BadgeOrphansText, _allOrphanViewItems.Count);
         SetBadge(BadgeLarge, BadgeLargeText, _allLargeItems.Count);
         SetBadge(BadgeDups, BadgeDupsText, _duplicateGroups.Count);
 
-        if (_cacheItems.Count > 0)
+        if (_allCacheItems.Count > 0)
         {
-            CardCachesSize.Text = FileSystemHelper.FormatBytes(_cacheItems.Sum(i => i.SizeBytes));
-            CardCachesSub.Text = $"{_cacheItems.Count} item(s) found";
+            CardCachesSize.Text = FileSystemHelper.FormatBytes(_allCacheItems.Sum(i => i.SizeBytes));
+            CardCachesSub.Text = $"{_allCacheItems.Count} item(s) found";
         }
         else
         {
@@ -413,7 +421,7 @@ public partial class MainWindow : Window
 
     private void UpdateSelectionSummaries()
     {
-        CacheSelectedSummary.Text = FormatSelectedSummary(_cacheItems);
+        CacheSelectedSummary.Text = FormatSelectedSummary(_allCacheItems);
         OrphanSelectedSummary.Text = FormatSelectedSummary(_allOrphanViewItems);
         LargeSelectedSummary.Text = FormatSelectedSummary(_allLargeItems);
 
@@ -533,13 +541,93 @@ public partial class MainWindow : Window
         }
     }
 
-    private void AddLog(string message)
+    private void AddLog(string message, string? kind = null)
     {
-        LogList.Items.Insert(0, $"[{DateTime.Now:HH:mm:ss}] {message}");
-        while (LogList.Items.Count > 300)
+        var resolvedKind = kind ?? InferHistoryKind(message);
+        _allHistory.Insert(0, new HistoryEntry(DateTime.Now, resolvedKind, message));
+        if (_allHistory.Count > 300)
         {
-            LogList.Items.RemoveAt(LogList.Items.Count - 1);
+            _allHistory.RemoveRange(300, _allHistory.Count - 300);
         }
+        ApplyHistoryFilter();
+    }
+
+    private static string InferHistoryKind(string message)
+    {
+        if (message.Contains("Error", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Failed", StringComparison.OrdinalIgnoreCase))
+            return "Error";
+        if (message.Contains("Reclaimed", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Deleted", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Cleaned", StringComparison.OrdinalIgnoreCase))
+            return "Cleaned";
+        if (message.Contains("Memory", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("RAM", StringComparison.OrdinalIgnoreCase))
+            return "Memory";
+        if (message.Contains("Update", StringComparison.OrdinalIgnoreCase))
+            return "Update";
+        if (message.Contains("Scan", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Loaded cached", StringComparison.OrdinalIgnoreCase))
+            return "Scan";
+        return "System";
+    }
+
+    private void ApplyHistoryFilter()
+    {
+        if (!IsInitialized || HistoryGrid is null) return;
+        var query = HistorySearchBox?.Text?.Trim() ?? string.Empty;
+
+        var filtered = _allHistory.Where(entry =>
+        {
+            bool kindMatch = _historyFilter switch
+            {
+                "Scan" => entry.Kind == "Scan",
+                "Cleaned" => entry.Kind == "Cleaned",
+                "Memory" => entry.Kind == "Memory",
+                "UpdateError" => entry.Kind is "Update" or "Error",
+                _ => true
+            };
+            if (!kindMatch) return false;
+
+            return string.IsNullOrEmpty(query) ||
+                   entry.Message.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                   entry.Kind.Contains(query, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
+
+        _historyItems.ReplaceAll(filtered);
+        HistorySummaryText.Text = $"{_allHistory.Count} logged event(s) ({filtered.Count} shown).";
+        HistoryReclaimedChip.Text = $"Reclaimed: {FileSystemHelper.FormatBytes(_sessionReclaimedBytes)}";
+    }
+
+    private void HistoryFilter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || sender is not RadioButton rb || rb.Tag is null) return;
+        _historyFilter = rb.Tag.ToString() ?? "All";
+        ApplyHistoryFilter();
+    }
+
+    private void HistorySearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ApplyHistoryFilter();
+    }
+
+    private void HistoryGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (HistoryGrid.SelectedItem is not HistoryEntry entry) return;
+        HistoryDetailText.Text = $"[{entry.DateTimeDisplay}] [{entry.Kind}]  {entry.Message}";
+    }
+
+    private void CopyHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_historyItems.Count == 0)
+        {
+            NoticeDialog.ShowNotice(this, "History Empty", "There are no visible history entries to copy.", NoticeKind.Info, _settings.IsDarkTheme);
+            return;
+        }
+        var text = string.Join(Environment.NewLine, _historyItems.Select(h => $"[{h.DateTimeDisplay}] [{h.Kind}] {h.Message}"));
+        Clipboard.SetText(text);
+        StatusText.Text = $"Copied {_historyItems.Count} history event(s) to clipboard.";
     }
 
     private void UpdateRamMeter()
@@ -567,7 +655,16 @@ public partial class MainWindow : Window
 
         _cts = new CancellationTokenSource();
         SetBusy(true, initialStatus);
-        var progress = new Progress<string>(msg => StatusText.Text = msg);
+        long lastProgressTick = 0;
+        var progress = new Progress<string>(msg =>
+        {
+            long now = Environment.TickCount64;
+            if (now - lastProgressTick >= 110)
+            {
+                lastProgressTick = now;
+                StatusText.Text = msg;
+            }
+        });
 
         try
         {
@@ -627,7 +724,7 @@ public partial class MainWindow : Window
 
         await ExecuteApprovedCleanupAsync(approved, async (progress, ct) =>
         {
-            if (_cacheItems.Count > 0) await ScanCachesInternalAsync(progress, ct);
+            if (_allCacheItems.Count > 0) await ScanCachesInternalAsync(progress, ct);
         }, notifyTray: fromTray, suppressPopup: fromTray);
     }
 
@@ -641,7 +738,7 @@ public partial class MainWindow : Window
             await ScanTreeInternalAsync(progress, ct);
             RefreshAppOverlaps();
             SaveCurrentScanReport();
-            StatusText.Text = $"Deep scan complete: {_cacheItems.Count} caches/bloat, {_allOrphanViewItems.Count} app/EXE items, {_allLargeItems.Count} large files.";
+            StatusText.Text = $"Deep scan complete: {_allCacheItems.Count} caches/bloat, {_allOrphanViewItems.Count} app/EXE items, {_allLargeItems.Count} large files.";
         });
         if (_settings.AutoTrimMemory) MemoryManager.TrimMemory(compactLargeObjectHeap: false);
         UpdateRamMeter();
@@ -652,8 +749,10 @@ public partial class MainWindow : Window
         var report = ScanReportService.LoadAndPruneMissing();
         if (report is null) return false;
 
-        _cacheItems.Clear();
-        foreach (var item in report.Caches) _cacheItems.Add(item);
+        _allCacheItems.Clear();
+        _allCacheItems.AddRange(report.Caches);
+        ApplyCacheFilter();
+        UpdateCacheSummaryBanner();
 
         _allInstalledApps.Clear();
         _allInstalledApps.AddRange(report.InstalledApps);
@@ -667,11 +766,8 @@ public partial class MainWindow : Window
         _allLargeItems.AddRange(report.LargeItems);
         ApplyLargeFilter();
 
-        _overviewItems.Clear();
-        foreach (var o in report.OverviewItems) _overviewItems.Add(o);
-
-        _appOverlaps.Clear();
-        foreach (var overlap in report.AppOverlaps) _appOverlaps.Add(overlap);
+        _overviewItems.ReplaceAll(report.OverviewItems);
+        _appOverlaps.ReplaceAll(report.AppOverlaps);
 
         UpdateOverviewCards();
         UpdateSelectionSummaries();
@@ -679,7 +775,7 @@ public partial class MainWindow : Window
 
         var localTime = report.SavedAtUtc.ToLocalTime();
         StatusText.Text = $"Loaded cached scan report ({localTime:yyyy-MM-dd HH:mm}, low-RAM startup). Click 'Scan C: Drive' anytime to refresh.";
-        AddLog($"Loaded cached scan report from {localTime:yyyy-MM-dd HH:mm} ({_cacheItems.Count} caches, {_allOrphanViewItems.Count} app items, {_allLargeItems.Count} large files).");
+        AddLog($"Loaded cached scan report from {localTime:yyyy-MM-dd HH:mm} ({_allCacheItems.Count} caches, {_allOrphanViewItems.Count} app items, {_allLargeItems.Count} large files).");
         return true;
     }
 
@@ -688,7 +784,7 @@ public partial class MainWindow : Window
         var report = new CachedScanReport
         {
             SavedAtUtc = DateTime.UtcNow,
-            Caches = [.. _cacheItems],
+            Caches = [.. _allCacheItems],
             InstalledApps = [.. _allInstalledApps],
             OrphansAndExes = [.. _allOrphanViewItems],
             LargeItems = [.. _allLargeItems],
@@ -726,37 +822,113 @@ public partial class MainWindow : Window
     private async Task ScanTreeInternalAsync(IProgress<string> progress, CancellationToken ct)
     {
         _treeRoots.Clear();
-        var knownPaths = _cacheItems.Select(c => c.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _fullTreeRoot = null;
+        var knownPaths = _allCacheItems.Select(c => c.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var report = await _treeScanner.ScanFullTreeAsync(@"C:\", knownPaths, progress, ct);
 
-        _treeRoots.Add(report.RootNode);
+        _fullTreeRoot = report.RootNode;
+        ApplyTreeFilter();
+
+        var (bloatBytes, aiSdkBytes, osBytes, bloatFolders) = DriveTreeScannerService.SummarizeTree(report.RootNode);
+        TreeAnalysisBreakdownText.Text = $"Bloat: {FileSystemHelper.FormatBytes(bloatBytes)} ({bloatFolders}) · AI/SDK: {FileSystemHelper.FormatBytes(aiSdkBytes)} · OS: {FileSystemHelper.FormatBytes(osBytes)}";
 
         int addedDynamic = 0;
         foreach (var bloat in report.DynamicBloatItems)
         {
             if (knownPaths.Add(bloat.Path))
             {
-                _cacheItems.Add(bloat);
+                _allCacheItems.Add(bloat);
                 addedDynamic++;
             }
         }
 
         if (addedDynamic > 0)
         {
-            var totalBytes = _cacheItems.Sum(i => i.SizeBytes);
-            CacheSummaryText.Text = $"{_cacheItems.Count} item(s) found ({FileSystemHelper.FormatBytes(totalBytes)} total, including {addedDynamic} deep-scan folder(s)).";
+            ApplyCacheFilter();
+            UpdateCacheSummaryBanner();
         }
 
-        TreeSummaryText.Text = $"Scanned C:\\ tree ({FileSystemHelper.FormatBytes(report.RootNode.SizeBytes)} across {report.RootNode.FileCount:N0} files; {report.DynamicBloatItems.Count} deep bloat folder(s) found).";
+        TreeSummaryText.Text = $"Scanned C:\\ tree ({FileSystemHelper.FormatBytes(report.RootNode.SizeBytes)} across {report.RootNode.FileCount:N0} files; {report.DynamicBloatItems.Count} deep bloat folder(s) flagged).";
         StatusText.Text = $"Drive Tree ready ({report.DynamicBloatItems.Count} deep-scan bloat item(s) found).";
         AddLog($"Deep C: tree scan complete: {report.RootNode.FileCount:N0} files, {addedDynamic} additional bloat folders detected.");
+    }
+
+    private void TreeFilter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || sender is not RadioButton rb || rb.Tag is null) return;
+        _treeFilter = rb.Tag.ToString() ?? "All";
+        ApplyTreeFilter();
+    }
+
+    private void TreeSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ApplyTreeFilter();
+    }
+
+    private void ApplyTreeFilter()
+    {
+        _treeRoots.Clear();
+        if (_fullTreeRoot is null) return;
+
+        var query = TreeSearchBox?.Text?.Trim() ?? string.Empty;
+        if (_treeFilter == "All" && string.IsNullOrEmpty(query))
+        {
+            _treeRoots.Add(_fullTreeRoot);
+            return;
+        }
+
+        var filtered = FilterTreeNode(_fullTreeRoot, _treeFilter, query, depth: 0);
+        if (filtered is not null) _treeRoots.Add(filtered);
+    }
+
+    private static DriveTreeNode? FilterTreeNode(DriveTreeNode source, string filter, string query, int depth)
+    {
+        bool queryMatch = string.IsNullOrEmpty(query) ||
+                          source.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                          source.FullPath.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+        bool tagMatch = filter switch
+        {
+            "Bloat" => source.CategoryTag is "Build Bloat" or "Safe Cache" or "Build / Dependencies" or "Scratch / Cache",
+            "AiSdk" => source.CategoryTag is "AI / Models" or "IDE / SDK",
+            "User" => source.CategoryTag is "Downloads" or "Media & Docs",
+            "Heavy" => source.IsFolder && source.SizeBytes >= 1024L * 1024 * 1024,
+            _ => true
+        };
+
+        var keptChildren = new List<DriveTreeNode>();
+        foreach (var child in source.Children)
+        {
+            var kept = FilterTreeNode(child, filter, query, depth + 1);
+            if (kept is not null) keptChildren.Add(kept);
+        }
+
+        bool directMatch = depth > 0 && queryMatch && tagMatch;
+        if (depth > 0 && !directMatch && keptChildren.Count == 0) return null;
+
+        var copy = new DriveTreeNode
+        {
+            Name = source.Name,
+            FullPath = source.FullPath,
+            SizeBytes = source.SizeBytes,
+            FileCount = source.FileCount,
+            LastModified = source.LastModified,
+            CategoryTag = source.CategoryTag,
+            PercentOfParent = source.PercentOfParent,
+            IsVirtualMount = source.IsVirtualMount,
+            IsSystemProtected = source.IsSystemProtected,
+            IsFolder = source.IsFolder,
+            IsExpanded = depth == 0 || keptChildren.Count > 0
+        };
+        foreach (var c in keptChildren) copy.Children.Add(c);
+        return copy;
     }
 
     private void RefreshAppOverlaps()
     {
         var overlaps = DriveTreeScannerService.DetectOverlappingAppsAndTools();
-        _appOverlaps.Clear();
-        foreach (var o in overlaps) _appOverlaps.Add(o);
+        _appOverlaps.ReplaceAll(overlaps);
     }
 
     private void ExpandTreeTop_Click(object sender, RoutedEventArgs e)
@@ -858,8 +1030,7 @@ public partial class MainWindow : Window
         await RunBusyAsync("Measuring C: folders...", async (progress, ct) =>
         {
             var overview = await _largeScanner.ScanDriveOverviewAsync(progress, ct);
-            _overviewItems.Clear();
-            foreach (var row in overview) _overviewItems.Add(row);
+            _overviewItems.ReplaceAll(overview);
             StatusText.Text = "Folder breakdown updated.";
         });
     }
@@ -875,13 +1046,44 @@ public partial class MainWindow : Window
     private async Task ScanCachesInternalAsync(IProgress<string> progress, CancellationToken ct)
     {
         var items = await _cacheScanner.ScanAsync(progress, _settings, ct);
-        _cacheItems.Clear();
-        foreach (var item in items) _cacheItems.Add(item);
+        _allCacheItems.Clear();
+        _allCacheItems.AddRange(items);
+        ApplyCacheFilter();
+        UpdateCacheSummaryBanner();
 
         var totalBytes = items.Sum(i => i.SizeBytes);
-        CacheSummaryText.Text = $"{items.Count} item(s) found ({FileSystemHelper.FormatBytes(totalBytes)} total).";
         StatusText.Text = $"Junk & Caches: {items.Count} item(s) ({FileSystemHelper.FormatBytes(totalBytes)}).";
         AddLog($"Scanned Junk & Caches: {items.Count} item(s) ({FileSystemHelper.FormatBytes(totalBytes)}).");
+    }
+
+    private void CacheFilter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || sender is not RadioButton rb || rb.Tag is null) return;
+        _cacheFilter = rb.Tag.ToString() ?? "All";
+        ApplyCacheFilter();
+    }
+
+    private void ApplyCacheFilter()
+    {
+        var filtered = _allCacheItems.Where(item => _cacheFilter switch
+        {
+            "Temp" => item.Safety == SafetyLevel.ZeroRisk || item.Category.Contains("Temp", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Updater", StringComparison.OrdinalIgnoreCase),
+            "BrowserGpu" => item.Category.Contains("Browser", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("GPU", StringComparison.OrdinalIgnoreCase),
+            "Dev" => item.Category.Contains("Dev", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("IDE", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Build", StringComparison.OrdinalIgnoreCase),
+            "Optional" => item.Category.Contains("Optional", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Recycle", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Deep Scan", StringComparison.OrdinalIgnoreCase),
+            _ => true
+        });
+        _cacheItems.ReplaceAll(filtered);
+        UpdateSelectionSummaries();
+    }
+
+    private void UpdateCacheSummaryBanner()
+    {
+        var totalBytes = _allCacheItems.Sum(i => i.SizeBytes);
+        var zeroRiskBytes = _allCacheItems.Where(i => i.Safety == SafetyLevel.ZeroRisk).Sum(i => i.SizeBytes);
+        var devBytes = _allCacheItems.Where(i => i.Category.Contains("Dev", StringComparison.OrdinalIgnoreCase) || i.Category.Contains("IDE", StringComparison.OrdinalIgnoreCase) || i.Category.Contains("Build", StringComparison.OrdinalIgnoreCase)).Sum(i => i.SizeBytes);
+        var gpuBrowserBytes = _allCacheItems.Where(i => i.Category.Contains("Browser", StringComparison.OrdinalIgnoreCase) || i.Category.Contains("GPU", StringComparison.OrdinalIgnoreCase)).Sum(i => i.SizeBytes);
+        CacheSummaryText.Text = $"{_allCacheItems.Count} item(s) ({FileSystemHelper.FormatBytes(totalBytes)}) — Safe Temp: {FileSystemHelper.FormatBytes(zeroRiskBytes)} · Browser/GPU: {FileSystemHelper.FormatBytes(gpuBrowserBytes)} · Dev/IDE: {FileSystemHelper.FormatBytes(devBytes)}.";
     }
 
     private async void ScanOrphans_Click(object sender, RoutedEventArgs e)
@@ -899,8 +1101,8 @@ public partial class MainWindow : Window
         var matchedExes = UninstalledAppDetector.FindDownloadedInstallersMatchingInstalled(audit.InstalledApps, ct);
 
         progress.Report("Checking extra app updaters, caches & older builds...");
-        var cacheSource = _cacheItems.Count > 0
-            ? _cacheItems.ToList()
+        var cacheSource = _allCacheItems.Count > 0
+            ? _allCacheItems.ToList()
             : await _cacheScanner.ScanAsync(progress, _settings, ct);
 
         var seenPaths = new HashSet<string>(
@@ -952,37 +1154,27 @@ public partial class MainWindow : Window
     private void ApplyInstalledAppFilter()
     {
         var query = InstalledAppSearchBox?.Text?.Trim() ?? string.Empty;
-        _installedApps.Clear();
+        var filtered = string.IsNullOrEmpty(query)
+            ? _allInstalledApps
+            : _allInstalledApps.Where(app =>
+                app.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                app.Publisher.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                app.Source.Contains(query, StringComparison.OrdinalIgnoreCase));
 
-        foreach (var app in _allInstalledApps)
-        {
-            if (!string.IsNullOrEmpty(query) &&
-                !app.Name.Contains(query, StringComparison.OrdinalIgnoreCase) &&
-                !app.Publisher.Contains(query, StringComparison.OrdinalIgnoreCase) &&
-                !app.Source.Contains(query, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-            _installedApps.Add(app);
-        }
-
+        _installedApps.ReplaceAll(filtered);
         InstalledAppsCountText.Text = $"{_installedApps.Count} apps";
     }
 
     private void ApplyOrphanFilter()
     {
-        _orphanItems.Clear();
-        foreach (var item in _allOrphanViewItems)
+        var filtered = _allOrphanViewItems.Where(item => _orphanFilter switch
         {
-            bool match = _orphanFilter switch
-            {
-                "Leftover" => item.Category.StartsWith("Leftover", StringComparison.OrdinalIgnoreCase),
-                "Setup" => item.Category.StartsWith("Setup EXE", StringComparison.OrdinalIgnoreCase),
-                "Extra" => item.Category.StartsWith("Extra App", StringComparison.OrdinalIgnoreCase),
-                _ => true
-            };
-            if (match) _orphanItems.Add(item);
-        }
+            "Leftover" => item.Category.StartsWith("Leftover", StringComparison.OrdinalIgnoreCase),
+            "Setup" => item.Category.StartsWith("Setup EXE", StringComparison.OrdinalIgnoreCase),
+            "Extra" => item.Category.StartsWith("Extra App", StringComparison.OrdinalIgnoreCase),
+            _ => true
+        });
+        _orphanItems.ReplaceAll(filtered);
         UpdateSelectionSummaries();
     }
 
@@ -1136,8 +1328,7 @@ public partial class MainWindow : Window
         ApplyLargeFilter();
 
         var overview = await _largeScanner.ScanDriveOverviewAsync(progress, ct);
-        _overviewItems.Clear();
-        foreach (var row in overview) _overviewItems.Add(row);
+        _overviewItems.ReplaceAll(overview);
 
         var totalBytes = large.Sum(i => i.SizeBytes);
         StatusText.Text = $"Large Files: {large.Count} item(s) across C: ({FileSystemHelper.FormatBytes(totalBytes)}).";
@@ -1146,24 +1337,20 @@ public partial class MainWindow : Window
 
     private void ApplyLargeFilter()
     {
-        _largeItems.Clear();
-        foreach (var item in _allLargeItems)
+        var filtered = _allLargeItems.Where(item => _largeFilter switch
         {
-            bool match = _largeFilter switch
-            {
-                "System" => item.Category.Contains("AI Models", StringComparison.OrdinalIgnoreCase)
-                            || item.Category.Contains("Android", StringComparison.OrdinalIgnoreCase)
-                            || item.Category.Contains("Driver", StringComparison.OrdinalIgnoreCase)
-                            || item.Category.Contains("System", StringComparison.OrdinalIgnoreCase)
-                            || item.Category.Contains("Logs", StringComparison.OrdinalIgnoreCase),
-                "Installer" => item.Category.Contains("Installer", StringComparison.OrdinalIgnoreCase)
-                               || item.Category.Contains("Disc Image", StringComparison.OrdinalIgnoreCase),
-                "Personal" => item.Category.Contains("Video", StringComparison.OrdinalIgnoreCase)
-                              || item.Category.Contains("Other", StringComparison.OrdinalIgnoreCase),
-                _ => true
-            };
-            if (match) _largeItems.Add(item);
-        }
+            "System" => item.Category.Contains("AI Models", StringComparison.OrdinalIgnoreCase)
+                        || item.Category.Contains("Android", StringComparison.OrdinalIgnoreCase)
+                        || item.Category.Contains("Driver", StringComparison.OrdinalIgnoreCase)
+                        || item.Category.Contains("System", StringComparison.OrdinalIgnoreCase)
+                        || item.Category.Contains("Logs", StringComparison.OrdinalIgnoreCase),
+            "Installer" => item.Category.Contains("Installer", StringComparison.OrdinalIgnoreCase)
+                           || item.Category.Contains("Disc Image", StringComparison.OrdinalIgnoreCase),
+            "Personal" => item.Category.Contains("Video", StringComparison.OrdinalIgnoreCase)
+                          || item.Category.Contains("Other", StringComparison.OrdinalIgnoreCase),
+            _ => true
+        });
+        _largeItems.ReplaceAll(filtered);
         UpdateSelectionSummaries();
     }
 
@@ -1198,11 +1385,7 @@ public partial class MainWindow : Window
             var groups = await _duplicateFinder.FindDuplicatesAsync(roots, minBytes, includeBuild, progress, ct);
             _duplicateGroups.Clear();
             _duplicateGroups.AddRange(groups);
-            _duplicateItems.Clear();
-
-            foreach (var g in groups)
-                foreach (var file in g.Files)
-                    _duplicateItems.Add(file);
+            _duplicateItems.ReplaceAll(groups.SelectMany(g => g.Files));
 
             RefreshAppOverlaps();
 
@@ -1253,7 +1436,7 @@ public partial class MainWindow : Window
 
     private void SelectZeroRisk_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var item in _cacheItems) item.IsSelected = item.Safety == SafetyLevel.ZeroRisk;
+        foreach (var item in _allCacheItems) item.IsSelected = item.Safety == SafetyLevel.ZeroRisk;
         UpdateSelectionSummaries();
     }
 
@@ -1265,7 +1448,7 @@ public partial class MainWindow : Window
 
     private void ClearCachesSelection_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var item in _cacheItems) item.IsSelected = false;
+        foreach (var item in _allCacheItems) item.IsSelected = false;
         UpdateSelectionSummaries();
     }
 
@@ -1308,7 +1491,7 @@ public partial class MainWindow : Window
     }
 
     private async void CleanCaches_Click(object sender, RoutedEventArgs e)
-        => await ReviewAndCleanCandidatesAsync(_cacheItems, ScanCachesInternalAsync);
+        => await ReviewAndCleanCandidatesAsync(_allCacheItems, ScanCachesInternalAsync);
 
     private async void CleanOrphans_Click(object sender, RoutedEventArgs e)
         => await ReviewAndCleanCandidatesAsync(_allOrphanViewItems, ScanOrphansInternalAsync);
@@ -1422,5 +1605,11 @@ public partial class MainWindow : Window
     }
 
     private void CancelOperation_Click(object sender, RoutedEventArgs e) => _cts?.Cancel();
-    private void ClearLog_Click(object sender, RoutedEventArgs e) => LogList.Items.Clear();
+    private void ClearLog_Click(object sender, RoutedEventArgs e)
+    {
+        _allHistory.Clear();
+        _historyItems.Clear();
+        HistorySummaryText.Text = "0 logged event(s).";
+        HistoryDetailText.Text = "History cleared.";
+    }
 }

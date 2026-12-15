@@ -1,5 +1,5 @@
 ﻿SafeDriveCleaner
-3.0.0.0
+3.3.0.0
 
 winexe
 C#
@@ -12,8 +12,8 @@ TRACE;RELEASE;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\App.xaml
 41625183381
 
-28679285737
-2141798124590
+29-582421593
+214645272918
 MainWindow.xaml;Views\ConfirmationDialog.xaml;Views\NoticeDialog.xaml;Views\TrayFlyoutWindow.xaml;
 
 False

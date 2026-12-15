@@ -32,7 +32,7 @@ public sealed class DriveTreeScannerService
         IProgress<string>? progress,
         CancellationToken ct,
         long minNodeBytes = 10L * 1024 * 1024,
-        int maxTreeDepth = 4,
+        int maxTreeDepth = 5,
         string? userProfileOverride = null,
         long minBloatBytes = 10L * 1024 * 1024)
     {
@@ -103,41 +103,57 @@ public sealed class DriveTreeScannerService
         DateTime latest = dir.LastWriteTime;
         var childNodes = new List<DriveTreeNode>();
 
-        // 1. Direct files in this directory
+        // Single-pass directory + file enumeration (halves NTFS metadata calls)
         long directFilesBytes = 0;
         int directFileCount = 0;
+        var subDirs = new List<DirectoryInfo>();
+        var fastOptions = new EnumerationOptions
+        {
+            IgnoreInaccessible = true,
+            BufferSize = 16384
+        };
+
         try
         {
-            foreach (var file in dir.EnumerateFiles())
+            foreach (var entry in dir.EnumerateFileSystemInfos("*", fastOptions))
             {
                 ct.ThrowIfCancellationRequested();
                 try
                 {
-                    if ((file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
-                    totalBytes += file.Length;
-                    totalFiles++;
-                    directFilesBytes += file.Length;
-                    directFileCount++;
-                    if (file.LastWriteTime > latest) latest = file.LastWriteTime;
-
-                    if (depth < maxTreeDepth && file.Length >= minNodeBytes * 5)
+                    if (entry is DirectoryInfo subDir)
                     {
-                        childNodes.Add(new DriveTreeNode
+                        subDirs.Add(subDir);
+                        continue;
+                    }
+
+                    if (entry is FileInfo file)
+                    {
+                        if ((file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                        totalBytes += file.Length;
+                        totalFiles++;
+                        directFilesBytes += file.Length;
+                        directFileCount++;
+                        if (file.LastWriteTime > latest) latest = file.LastWriteTime;
+
+                        if (depth < maxTreeDepth && file.Length >= minNodeBytes * 5)
                         {
-                            Name = file.Name,
-                            FullPath = file.FullName,
-                            SizeBytes = file.Length,
-                            FileCount = 1,
-                            LastModified = file.LastWriteTime,
-                            CategoryTag = IsRootSystemFile(file.FullName) ? "System File" : "Large File",
-                            IsFolder = false,
-                            IsSystemProtected = IsRootSystemFile(file.FullName)
-                        });
+                            childNodes.Add(new DriveTreeNode
+                            {
+                                Name = file.Name,
+                                FullPath = file.FullName,
+                                SizeBytes = file.Length,
+                                FileCount = 1,
+                                LastModified = file.LastWriteTime,
+                                CategoryTag = IsRootSystemFile(file.FullName) ? "System File" : "Large File",
+                                IsFolder = false,
+                                IsSystemProtected = IsRootSystemFile(file.FullName)
+                            });
+                        }
                     }
                 }
                 catch
                 {
-                    // Skip inaccessible file.
+                    // Skip inaccessible entry.
                 }
             }
         }
@@ -146,13 +162,13 @@ public sealed class DriveTreeScannerService
             // Skip inaccessible directory.
         }
 
-        // 2. Subdirectories
+        // Subdirectories
         bool insideWindows = dir.FullName.StartsWith(@"C:\Windows", StringComparison.OrdinalIgnoreCase);
         bool insideWinSxS = dir.Name.Equals("WinSxS", StringComparison.OrdinalIgnoreCase);
 
         try
         {
-            foreach (var sub in dir.EnumerateDirectories())
+            foreach (var sub in subDirs)
             {
                 ct.ThrowIfCancellationRequested();
 
@@ -453,14 +469,80 @@ public sealed class DriveTreeScannerService
         }
     }
 
+    public static (long CachesAndBloatBytes, long AiAndSdkBytes, long ProtectedOsBytes, int BloatFolderCount) SummarizeTree(DriveTreeNode root)
+    {
+        long bloat = 0, aiSdk = 0, os = 0;
+        int bloatCount = 0;
+
+        void Walk(DriveTreeNode n)
+        {
+            if (n.CategoryTag is "Build Bloat" or "Safe Cache" or "Build / Dependencies" or "Scratch / Cache")
+            {
+                bloat += n.SizeBytes;
+                bloatCount++;
+                return;
+            }
+            if (n.CategoryTag is "AI / Models" or "IDE / SDK")
+            {
+                aiSdk += n.SizeBytes;
+                return;
+            }
+            if (n.CategoryTag is "Protected OS" or "Windows OS" or "Windows System")
+            {
+                os += n.SizeBytes;
+                return;
+            }
+            foreach (var c in n.Children) Walk(c);
+        }
+
+        foreach (var child in root.Children) Walk(child);
+        return (bloat, aiSdk, os, bloatCount);
+    }
+
     private static string ClassifyFolderTag(string fullPath, string name, string userProfile)
     {
-        if (name.Equals("CrossDevice", StringComparison.OrdinalIgnoreCase)) return "Virtual Phone Link";
-        if (BuildAndVenvNames.Contains(name)) return "Build / Dependencies";
-        if (DynamicScratchNames.Contains(name)) return "Scratch / Cache";
-        if (fullPath.StartsWith(@"C:\Windows", StringComparison.OrdinalIgnoreCase)) return "Windows OS";
-        if (fullPath.StartsWith(@"C:\Program Files", StringComparison.OrdinalIgnoreCase)) return "Installed Apps";
+        if (name.Equals("CrossDevice", StringComparison.OrdinalIgnoreCase)) return "Virtual / Link";
+        if (BuildAndVenvNames.Contains(name)) return "Build Bloat";
+        if (DynamicScratchNames.Contains(name) ||
+            name.EndsWith("-updater", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("D3DSCache", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Safe Cache";
+        }
+        if (name.Equals(".ollama", StringComparison.OrdinalIgnoreCase) ||
+            fullPath.Contains(@"\.ollama", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("Ultralytics", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals(".keras", StringComparison.OrdinalIgnoreCase))
+        {
+            return "AI / Models";
+        }
+        if (fullPath.Contains(@"\Android\Sdk", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals(".gradle", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals(".nuget", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals(".dartServer", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("flutter", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("Pub", StringComparison.OrdinalIgnoreCase))
+        {
+            return "IDE / SDK";
+        }
+        if (fullPath.StartsWith(@"C:\Windows", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("Recovery", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Protected OS";
+        }
+        if (fullPath.StartsWith(@"C:\Program Files", StringComparison.OrdinalIgnoreCase) ||
+            fullPath.Contains(@"\AppData\Local\Programs", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Installed Apps";
+        }
         if (fullPath.StartsWith(Path.Combine(userProfile, "Downloads"), StringComparison.OrdinalIgnoreCase)) return "Downloads";
+        if (fullPath.StartsWith(Path.Combine(userProfile, "Videos"), StringComparison.OrdinalIgnoreCase) ||
+            fullPath.StartsWith(Path.Combine(userProfile, "Pictures"), StringComparison.OrdinalIgnoreCase) ||
+            fullPath.StartsWith(Path.Combine(userProfile, "Documents"), StringComparison.OrdinalIgnoreCase))
+        {
+            return "Media & Docs";
+        }
         if (fullPath.StartsWith(Path.Combine(userProfile, "AppData"), StringComparison.OrdinalIgnoreCase)) return "AppData";
         return "Folder";
     }

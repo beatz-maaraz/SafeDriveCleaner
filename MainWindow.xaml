@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:SafeDriveCleaner.Helpers"
-        Title="SafeDrive Cleaner v3.0"
+        Title="SafeDrive Cleaner v3.3"
         Width="1140" Height="750"
         MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
@@ -41,18 +41,20 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="NavBg" Background="{TemplateBinding Background}" CornerRadius="6" Padding="14,0,10,0">
+                        <Border x:Name="NavBg" Background="{TemplateBinding Background}" CornerRadius="8" Padding="14,0,10,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="26"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Unfilled -> Filled In-Place Vector Windows 11 Icon -->
+                                <!-- Unfilled -> Filled In-Place Crisp Vector Windows 11 Icon -->
                                 <Grid x:Name="IconHost"
                                       Grid.Column="0"
                                       Width="18"
                                       Height="18"
+                                      SnapsToDevicePixels="True"
+                                      UseLayoutRounding="True"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Center"
                                       RenderTransformOrigin="0.5,0.5">
@@ -71,7 +73,7 @@
                                     <Path x:Name="IconStrokeLayer"
                                           Data="{Binding (helpers:NavIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource GlyphToGeoConverter}}"
                                           Stroke="{DynamicResource FgSecondary}"
-                                          StrokeThickness="2.0"
+                                          StrokeThickness="1.9"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
                                           StrokeLineJoin="Round"
@@ -93,11 +95,11 @@
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0.24" Duration="0:0:0.16"/>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX" To="1.08" Duration="0:0:0.15">
+                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0.16" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX" To="1.07" Duration="0:0:0.15">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY" To="1.08" Duration="0:0:0.15">
+                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY" To="1.07" Duration="0:0:0.15">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                         </Storyboard>
@@ -122,15 +124,15 @@
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0.90" Duration="0:0:0.22">
+                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0.32" Duration="0:0:0.20">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.11" Value="1.14"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.11" Value="1.12"/>
                                                 <EasingDoubleKeyFrame KeyTime="0:0:0.24" Value="1.0"/>
                                             </DoubleAnimationUsingKeyFrames>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.11" Value="1.14"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.11" Value="1.12"/>
                                                 <EasingDoubleKeyFrame KeyTime="0:0:0.24" Value="1.0"/>
                                             </DoubleAnimationUsingKeyFrames>
                                         </Storyboard>
@@ -168,7 +170,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6"
+                                CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter/>
                         </Border>
@@ -289,6 +291,21 @@
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
             <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
             <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeView">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="0,0,10,10"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer Padding="{TemplateBinding Padding}" Focusable="False">
+                                <ItemsPresenter/>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="TreeViewItem">
@@ -305,7 +322,7 @@
                                     Background="Transparent"
                                     BorderBrush="Transparent"
                                     BorderThickness="1"
-                                    CornerRadius="6"
+                                    CornerRadius="8"
                                     Margin="0,1"
                                     Padding="6,5">
                                 <Grid>
@@ -369,29 +386,123 @@
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
             <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGrid">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False">
+                                <ScrollViewer.Template>
+                                    <ControlTemplate TargetType="ScrollViewer">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Border Grid.Column="0"
+                                                    Grid.ColumnSpan="3"
+                                                    Grid.Row="0"
+                                                    Background="{DynamicResource BgSidebar}"
+                                                    BorderBrush="{DynamicResource BorderCard}"
+                                                    BorderThickness="0,0,0,1"
+                                                    CornerRadius="9,9,0,0"
+                                                    Padding="6,0,6,0">
+                                                <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter"
+                                                                                Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Column}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                            </Border>
+                                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                                    Grid.ColumnSpan="2"
+                                                                    Grid.Row="1"
+                                                                    Margin="4,3,4,5"
+                                                                    CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                                            <ScrollBar x:Name="PART_VerticalScrollBar"
+                                                       Grid.Column="2"
+                                                       Grid.Row="1"
+                                                       Margin="0,3,2,5"
+                                                       Orientation="Vertical"
+                                                       Maximum="{TemplateBinding ScrollableHeight}"
+                                                       ViewportSize="{TemplateBinding ViewportHeight}"
+                                                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                                            <Grid Grid.Column="1" Grid.Row="2">
+                                                <ScrollBar x:Name="PART_HorizontalScrollBar"
+                                                           Margin="4,0,4,2"
+                                                           Orientation="Horizontal"
+                                                           Maximum="{TemplateBinding ScrollableWidth}"
+                                                           ViewportSize="{TemplateBinding ViewportWidth}"
+                                                           Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                           Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+                                            </Grid>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ScrollViewer.Template>
+                                <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{DynamicResource BgSidebar}"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource FgSecondary}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Padding" Value="10,9"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderCard}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
         <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource BgHover}"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource BgSelected}"/>
-                </Trigger>
-            </Style.Triggers>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border x:Name="RowBg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Margin="2,1"
+                                SnapsToDevicePixels="True">
+                            <SelectiveScrollingGrid>
+                                <SelectiveScrollingGrid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </SelectiveScrollingGrid.ColumnDefinitions>
+                                <SelectiveScrollingGrid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </SelectiveScrollingGrid.RowDefinitions>
+                                <DataGridCellsPresenter Grid.Column="1"
+                                                        ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                <DataGridDetailsPresenter Grid.Column="1" Grid.Row="1"
+                                                          SelectiveScrollingGrid.SelectiveScrollingOrientation="{Binding AreRowDetailsFrozen, ConverterParameter={x:Static SelectiveScrollingOrientation.Vertical}, Converter={x:Static DataGrid.RowDetailsScrollingConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                          Visibility="{TemplateBinding DetailsVisibility}"/>
+                            </SelectiveScrollingGrid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="{DynamicResource BgHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="{DynamicResource BgSelected}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="DataGridCell">
@@ -427,8 +538,8 @@
                         <StackPanel Orientation="Horizontal" Margin="2,0,0,14">
                             <Image Source="{StaticResource AppIconSmall}" Width="22" Height="22" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <TextBlock Text="SafeDrive Cleaner" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" VerticalAlignment="Center"/>
-                            <Border Background="{DynamicResource BgControl}" CornerRadius="4" Padding="6,2" Margin="7,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="v3.0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                            <Border Background="{DynamicResource BgControl}" CornerRadius="6" Padding="6,2" Margin="7,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="v3.3" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                             </Border>
                         </StackPanel>
 
@@ -477,7 +588,7 @@
                             <TextBlock Text="Settings" VerticalAlignment="Center"/>
                         </RadioButton>
 
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,12,0,0">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,12,0,0">
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock Text="Local Disk (C:)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
@@ -560,8 +671,8 @@
             </Grid>
         </Border>
 
-        <!-- Right Main Content Surface (Windows 11 rounded panel) -->
-        <Border Grid.Column="1" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
+        <!-- Right Main Content Surface (Windows 11 smooth rounded panel) -->
+        <Border Grid.Column="1" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1,1,0,0" CornerRadius="14,0,0,0" ClipToBounds="True">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
@@ -593,7 +704,7 @@
                                     Background="{DynamicResource BgCard}"
                                     BorderBrush="{DynamicResource BorderCard}"
                                     BorderThickness="1"
-                                    CornerRadius="6"
+                                    CornerRadius="8"
                                     Padding="10,0"
                                     VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -638,7 +749,7 @@
                     </DockPanel>
 
                     <!-- Storage Bar Card -->
-                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,14">
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,8">
                                 <TextBlock Text="Local Disk (C:)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
@@ -734,16 +845,22 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="C: Folder Tree Explorer" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                        <TextBlock x:Name="TreeSummaryText" Text="Full recursive structure of C:\ with folder share meters, safety tags, and deep bloat detection." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
-                    </StackPanel>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="C: Folder Tree Explorer" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock x:Name="TreeSummaryText" Text="Full recursive structure of C:\ with deep folder share, classification tags, and bloat detection." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,6" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="TreeAnalysisBreakdownText" Text="Scan tree for live bloat breakdown" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </DockPanel>
 
-                    <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Scan Full C: Tree" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanTree_Click"/>
                             <Button Content="Expand Top" Margin="0,0,8,0" Click="ExpandTreeTop_Click"/>
@@ -753,8 +870,24 @@
                         <Button x:Name="CleanTreeFolderButton" DockPanel.Dock="Right" Content="Clean Selected Folder..." Style="{StaticResource DangerButton}" IsEnabled="False" HorizontalAlignment="Right" Click="CleanSelectedTreeNode_Click"/>
                     </DockPanel>
 
+                    <DockPanel Grid.Row="2" Margin="0,0,0,10">
+                        <TextBox x:Name="TreeSearchBox"
+                                 DockPanel.Dock="Right"
+                                 Width="230"
+                                 Style="{StaticResource SearchTextBoxStyle}"
+                                 Tag="Filter folder or path..."
+                                 TextChanged="TreeSearchBox_TextChanged"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton x:Name="TreeFilterAll" GroupName="TreeFilter" Content="All Folders" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="TreeFilter_Changed"/>
+                            <RadioButton x:Name="TreeFilterBloat" GroupName="TreeFilter" Content="Caches &amp; Bloat" Style="{StaticResource FilterChipStyle}" Tag="Bloat" Checked="TreeFilter_Changed"/>
+                            <RadioButton x:Name="TreeFilterAiSdk" GroupName="TreeFilter" Content="AI &amp; SDKs" Style="{StaticResource FilterChipStyle}" Tag="AiSdk" Checked="TreeFilter_Changed"/>
+                            <RadioButton x:Name="TreeFilterUser" GroupName="TreeFilter" Content="User Files" Style="{StaticResource FilterChipStyle}" Tag="User" Checked="TreeFilter_Changed"/>
+                            <RadioButton x:Name="TreeFilterHeavy" GroupName="TreeFilter" Content="Heavy (>=1 GB)" Style="{StaticResource FilterChipStyle}" Tag="Heavy" Checked="TreeFilter_Changed"/>
+                        </StackPanel>
+                    </DockPanel>
+
                     <!-- Unique Drive Tree Column Header Strip -->
-                    <Border Grid.Row="2" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1,1,1,0" CornerRadius="6,6,0,0" Padding="32,7,14,7">
+                    <Border Grid.Row="3" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1,1,1,0" CornerRadius="10,10,0,0" Padding="32,7,14,7">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="Modified" Width="88" TextAlignment="Right" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource FgSecondary}"/>
                             <TextBlock DockPanel.Dock="Right" Text="Size" Width="82" TextAlignment="Right" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource FgSecondary}" Margin="0,0,10,0"/>
@@ -764,7 +897,7 @@
                         </DockPanel>
                     </Border>
 
-                    <TreeView x:Name="DriveTree" Grid.Row="3" SelectedItemChanged="DriveTree_SelectedItemChanged">
+                    <TreeView x:Name="DriveTree" Grid.Row="4" SelectedItemChanged="DriveTree_SelectedItemChanged">
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                                 <DockPanel LastChildFill="True" Margin="0,1">
@@ -782,7 +915,7 @@
                                     <Border DockPanel.Dock="Right"
                                             Width="118"
                                             Background="{Binding CategoryTag, Converter={StaticResource TreeTagBgConverter}}"
-                                            CornerRadius="4"
+                                            CornerRadius="6"
                                             Padding="7,2"
                                             Margin="0,0,12,0"
                                             VerticalAlignment="Center">
@@ -810,7 +943,7 @@
                         </TreeView.ItemTemplate>
                     </TreeView>
 
-                    <Border Grid.Row="4" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="5" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="TreeDetailText" Text="Expand C:\ to inspect Users, AppData, ProgramData, and Windows folders." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -823,20 +956,21 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
                         <TextBlock Text="Junk &amp; Caches" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                        <TextBlock x:Name="CacheSummaryText" Text="Temporary files, browser caches, app updaters, and developer package caches." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="CacheSummaryText" Text="Temporary files, browser &amp; GPU shader caches, app updaters, and developer package caches." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                     </StackPanel>
 
-                    <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Scan Caches" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanCaches_Click"/>
                             <Button Content="Safe Only" Margin="0,0,8,0" Click="SelectZeroRisk_Click"/>
-                            <Button Content="Select All" Margin="0,0,8,0" Click="SelectAllCaches_Click"/>
+                            <Button Content="Select Shown" Margin="0,0,8,0" Click="SelectAllCaches_Click"/>
                             <Button Content="Clear" Click="ClearCachesSelection_Click"/>
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
@@ -845,7 +979,15 @@
                         </StackPanel>
                     </DockPanel>
 
-                    <DataGrid x:Name="CacheGrid" Grid.Row="2" SelectionChanged="CandidateGrid_SelectionChanged">
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                        <RadioButton x:Name="CacheFilterAll" GroupName="CacheFilter" Content="All Caches" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="CacheFilter_Changed"/>
+                        <RadioButton x:Name="CacheFilterTemp" GroupName="CacheFilter" Content="Zero-Risk &amp; Temp" Style="{StaticResource FilterChipStyle}" Tag="Temp" Checked="CacheFilter_Changed"/>
+                        <RadioButton x:Name="CacheFilterBrowserGpu" GroupName="CacheFilter" Content="Browser &amp; GPU" Style="{StaticResource FilterChipStyle}" Tag="BrowserGpu" Checked="CacheFilter_Changed"/>
+                        <RadioButton x:Name="CacheFilterDev" GroupName="CacheFilter" Content="Dev &amp; IDE Caches" Style="{StaticResource FilterChipStyle}" Tag="Dev" Checked="CacheFilter_Changed"/>
+                        <RadioButton x:Name="CacheFilterOptional" GroupName="CacheFilter" Content="Optional &amp; System" Style="{StaticResource FilterChipStyle}" Tag="Optional" Checked="CacheFilter_Changed"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="CacheGrid" Grid.Row="3" SelectionChanged="CandidateGrid_SelectionChanged">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="" Width="44">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -859,7 +1001,7 @@
                             <DataGridTemplateColumn Header="Safety" Width="135">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Background="{Binding Safety, Converter={StaticResource SafetyBgConverter}}" CornerRadius="4" Padding="7,2" HorizontalAlignment="Left">
+                                        <Border Background="{Binding Safety, Converter={StaticResource SafetyBgConverter}}" CornerRadius="6" Padding="7,2" HorizontalAlignment="Left">
                                             <TextBlock Text="{Binding SafetyBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding Safety, Converter={StaticResource SafetyFgConverter}}"/>
                                         </Border>
                                     </DataTemplate>
@@ -870,7 +1012,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Border Grid.Row="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="4" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="SelectedDetailText" Text="Click any row to view its full path and open it in File Explorer." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -905,7 +1047,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Left Panel: Installed Apps + Uninstall & Open Location -->
-                        <Border Grid.Column="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="12">
+                        <Border Grid.Column="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -945,7 +1087,7 @@
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Border Width="24" Height="24" CornerRadius="5" Background="{DynamicResource BgControl}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Center" ClipToBounds="True">
+                                                        <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource BgControl}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Center" ClipToBounds="True">
                                                             <Grid>
                                                                 <Path Data="M 3.5,3.5 H 10 V 10 H 3.5 Z M 14,3.5 H 20.5 V 10 H 14 Z M 3.5,14 H 10 V 20.5 H 3.5 Z M 14,14 H 20.5 V 20.5 H 14 Z"
                                                                       Fill="{DynamicResource AccentBrush}"
@@ -983,7 +1125,7 @@
                         </Border>
 
                         <!-- Right Panel: Leftover Folders, Matched Setup EXEs & Extra App Clean -->
-                        <Border Grid.Column="2" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="12">
+                        <Border Grid.Column="2" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -1025,7 +1167,7 @@
                         </Border>
                     </Grid>
 
-                    <Border Grid.Row="2" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="2" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="OrphanDetailText" Text="Select any leftover folder, matched installer EXE, or app entry to inspect it." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -1079,7 +1221,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Border Grid.Row="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="LargeDetailText" Text="Select a file to see its full path." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -1147,7 +1289,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Border Grid.Row="5" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="5" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="DupDetailText" Text="Select a duplicate file to locate it in Explorer." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -1155,22 +1297,72 @@
                     </Border>
                 </Grid>
 
-                <!-- VIEW 5: History -->
+                <!-- VIEW 5: Activity History -->
                 <Grid x:Name="ViewLogs" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
                         <StackPanel>
                             <TextBlock Text="Activity History" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                            <TextBlock Text="Record of scans, skipped locked files, and deleted items." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="HistorySummaryText" Text="Timeline of scans, cleaned files, memory optimizations, and update checks." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <Button DockPanel.Dock="Right" Content="Clear History" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ClearLog_Click"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="HistoryReclaimedChip" Text="Reclaimed: 0 B" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                            </Border>
+                            <Button Content="Copy Log" Margin="0,0,8,0" Click="CopyHistory_Click"/>
+                            <Button Content="Clear History" Click="ClearLog_Click"/>
+                        </StackPanel>
                     </DockPanel>
 
-                    <ListBox x:Name="LogList" Grid.Row="1" Background="{DynamicResource BgCard}" Foreground="{DynamicResource FgPrimary}" BorderBrush="{DynamicResource BorderCard}" FontFamily="Consolas" FontSize="12" Padding="10"/>
+                    <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                        <TextBox x:Name="HistorySearchBox"
+                                 DockPanel.Dock="Right"
+                                 Width="230"
+                                 Style="{StaticResource SearchTextBoxStyle}"
+                                 Tag="Search activity log..."
+                                 TextChanged="HistorySearchBox_TextChanged"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton x:Name="HistoryFilterAll" GroupName="HistoryFilter" Content="All Events" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="HistoryFilter_Changed"/>
+                            <RadioButton x:Name="HistoryFilterScan" GroupName="HistoryFilter" Content="Scans" Style="{StaticResource FilterChipStyle}" Tag="Scan" Checked="HistoryFilter_Changed"/>
+                            <RadioButton x:Name="HistoryFilterCleaned" GroupName="HistoryFilter" Content="Cleaned" Style="{StaticResource FilterChipStyle}" Tag="Cleaned" Checked="HistoryFilter_Changed"/>
+                            <RadioButton x:Name="HistoryFilterMemory" GroupName="HistoryFilter" Content="Memory" Style="{StaticResource FilterChipStyle}" Tag="Memory" Checked="HistoryFilter_Changed"/>
+                            <RadioButton x:Name="HistoryFilterUpdates" GroupName="HistoryFilter" Content="Updates &amp; Errors" Style="{StaticResource FilterChipStyle}" Tag="UpdateError" Checked="HistoryFilter_Changed"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DataGrid x:Name="HistoryGrid" Grid.Row="2" SelectionChanged="HistoryGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Type" Width="110" IsReadOnly="True" SortMemberPath="Kind">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding Kind, Converter={StaticResource HistoryKindBgConverter}}" CornerRadius="6" Padding="8,2" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding Kind}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding Kind, Converter={StaticResource HistoryKindFgConverter}}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Time" Binding="{Binding TimeDisplay}" Width="92" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Event Details" Binding="{Binding Message}" Width="*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip" Value="{Binding Message}"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
+                        <TextBlock x:Name="HistoryDetailText" Text="Select any event row to inspect full timestamp and message details." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </Border>
                 </Grid>
 
                 <!-- VIEW 6: Settings (Aligned Grid Layout + Clear Labels) -->
@@ -1181,7 +1373,7 @@
 
                         <!-- Appearance & System Tray -->
                         <TextBlock Text="Appearance &amp; System Tray" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,18">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
@@ -1241,7 +1433,7 @@
 
                         <!-- Scanning Rules -->
                         <TextBlock Text="Scanning Rules" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,18">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
@@ -1326,7 +1518,7 @@
 
                         <!-- Safety & Confirmations -->
                         <TextBlock Text="Safety &amp; Deletion Prompts" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,18">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
@@ -1372,7 +1564,7 @@
 
                         <!-- Memory & Scan Report Caching -->
                         <TextBlock Text="Memory &amp; Startup Report" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,18">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
@@ -1421,7 +1613,7 @@
 
                         <!-- App Updates & Reset -->
                         <TextBlock Text="App Updates &amp; About" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="6" Padding="16">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
@@ -1429,7 +1621,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                            <TextBlock Text="SafeDrive Cleaner v3.0 (Build 3.0.0)" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                            <TextBlock Text="SafeDrive Cleaner v3.3 (Build 3.3.0)" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
                                         <TextBlock x:Name="UpdateStatusText" Text="Last checked: Never" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

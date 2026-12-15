@@ -1,5 +1,5 @@
 #define MyAppName "SafeDrive Cleaner"
-#define MyAppVersion "3.0.0"
+#define MyAppVersion "3.3.0"
 #define MyAppPublisher "SafeDrive Cleaner"
 #define MyAppExeName "SafeDriveCleaner.exe"
 
@@ -16,7 +16,7 @@ DisableProgramGroupPage=no
 DisableReadyPage=no
 PrivilegesRequired=lowest
 OutputDir=C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\Step-by-step installer
-OutputBaseFilename=SafeDriveCleanerSetup-3.0.0
+OutputBaseFilename=SafeDriveCleanerSetup-3.3.0
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern

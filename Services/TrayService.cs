@@ -38,7 +38,7 @@ public sealed class TrayService : IDisposable
         _notifyIcon = new Forms.NotifyIcon
         {
             Icon = _appIcon ?? SystemIcons.Shield,
-            Text = "SafeDrive Cleaner v3.0",
+            Text = "SafeDrive Cleaner v3.3",
             Visible = true
         };
 

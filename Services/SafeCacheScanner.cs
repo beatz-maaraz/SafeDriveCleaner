@@ -83,13 +83,27 @@ public sealed class SafeCacheScanner
                 new("Temp & Logs", "Gradle .tmp", "Stale Gradle temporary files.", Path.Combine(userProfile, ".gradle", ".tmp"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
                 new("Browser Caches", "Chrome HTTP Cache", "Cached web images and assets.", Path.Combine(localApp, "Google", "Chrome", "User Data", "Default", "Cache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
                 new("Browser Caches", "Chrome Code Cache", "Compiled JS/Wasm browser cache.", Path.Combine(localApp, "Google", "Chrome", "User Data", "Default", "Code Cache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
+                new("Browser Caches", "Chrome GPU Cache", "Cached browser GPU shaders.", Path.Combine(localApp, "Google", "Chrome", "User Data", "Default", "GPUCache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
                 new("Browser Caches", "Edge HTTP Cache", "Microsoft Edge cached web assets.", Path.Combine(localApp, "Microsoft", "Edge", "User Data", "Default", "Cache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
+                new("Browser Caches", "Edge Code Cache", "Microsoft Edge compiled JS/Wasm cache.", Path.Combine(localApp, "Microsoft", "Edge", "User Data", "Default", "Code Cache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
+                new("Browser Caches", "Edge GPU Cache", "Microsoft Edge GPU shader cache.", Path.Combine(localApp, "Microsoft", "Edge", "User Data", "Default", "GPUCache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
+                new("Browser Caches", "Brave HTTP Cache", "Brave Browser cached web assets.", Path.Combine(localApp, "BraveSoftware", "Brave-Browser", "User Data", "Default", "Cache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
+                new("GPU & Shader Caches", "DirectX Shader Cache", "Compiled DirectX shaders (rebuilds automatically).", Path.Combine(localApp, "D3DSCache"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
+                new("GPU & Shader Caches", "NVIDIA DXCache", "NVIDIA DirectX shader pipeline cache.", Path.Combine(localApp, "NVIDIA", "DXCache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
+                new("GPU & Shader Caches", "NVIDIA GLCache", "NVIDIA OpenGL/Vulkan shader cache.", Path.Combine(localApp, "NVIDIA", "GLCache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
+                new("GPU & Shader Caches", "AMD DirectX Cache", "AMD shader pipeline cache.", Path.Combine(localApp, "AMD", "DxCache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
+                new("Temp & Logs", "WinGet Temp", "Windows Package Manager temporary installers.", Path.Combine(localApp, "Temp", "WinGet"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
 
                 // Developer & app caches that rebuild automatically
                 new("Dev & App Caches", "Dart Analysis Server (.dartServer)", "Dart/Flutter IDE analysis cache (rebuilds on open).", Path.Combine(localApp, ".dartServer"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
+                new("Dev & App Caches", "VS Code Cache", "VS Code Electron renderer cache.", Path.Combine(roamingApp, "Code", "Cache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
+                new("Dev & App Caches", "VS Code CachedData", "VS Code compiled V8 bytecode cache.", Path.Combine(roamingApp, "Code", "CachedData"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
+                new("Dev & App Caches", "Cursor Cache", "Cursor editor renderer cache.", Path.Combine(roamingApp, "Cursor", "Cache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
+                new("Dev & App Caches", "Antigravity Cache", "Antigravity editor renderer cache.", Path.Combine(roamingApp, "Antigravity", "Cache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
                 new("Dev & App Caches", "Gradle Caches", "Downloaded Android/Java dependencies.", Path.Combine(userProfile, ".gradle", "caches"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
                 new("Dev & App Caches", "Gradle Wrapper", "Downloaded Gradle wrapper distributions.", Path.Combine(userProfile, ".gradle", "wrapper"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
                 new("Dev & App Caches", "npm Cache", "Cached Node.js tarballs.", Path.Combine(localApp, "npm-cache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
+                new("Dev & App Caches", "uv Python Cache", "Cached uv wheels and archives.", Path.Combine(localApp, "uv", "cache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
                 new("Dev & App Caches", "Flutter / Dart Pub Cache", "Downloaded Pub packages (re-fetched via pub get).", Path.Combine(localApp, "Pub", "Cache"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
                 new("Dev & App Caches", "NuGet Packages", "Cached .NET NuGet packages.", Path.Combine(userProfile, ".nuget", "packages"), SafetyLevel.Rebuilds, CleanMode.ClearContents, false),
                 new("Dev & App Caches", "NuGet Local HTTP Cache", "NuGet v3 metadata/temp cache.", Path.Combine(localApp, "NuGet"), SafetyLevel.Rebuilds, CleanMode.ClearContents, true),
@@ -107,11 +121,34 @@ public sealed class SafeCacheScanner
                 new("Dev & App Caches", "Kiro Crew Scratch", "Staged Kiro installer MSIs and scratch runtimes.", Path.Combine(userProfile, ".kiro", "crew", "scratch"), SafetyLevel.ZeroRisk, CleanMode.ClearContents, true),
 
                 // Optional large caches
+                new("Optional", "Windows Update Cache", "Downloaded Windows Update packages (re-downloads if needed).", Path.Combine(windowsDir, "SoftwareDistribution", "Download"), SafetyLevel.Optional, CleanMode.ClearContents, false, "Old Windows Update staging files (requires Admin).", RequiresAdmin: true),
+                new("Optional", "Windows Delivery Optimization", "Peer-to-peer Windows update cache.", Path.Combine(programData, "Microsoft", "Windows", "DeliveryOptimization", "Cache"), SafetyLevel.Optional, CleanMode.ClearContents, false, "Windows update delivery cache (requires Admin).", RequiresAdmin: true),
                 new("Optional", "NVIDIA OTA Update Artifacts", "Old NVIDIA App driver update downloads.", Path.Combine(programData, "NVIDIA Corporation", "NVIDIA App", "UpdateFramework", "ota-artifacts"), SafetyLevel.Sensitive, CleanMode.ClearContents, false, "Old NVIDIA driver downloads (may require Admin)."),
                 new("Optional", "Chrome On-Device Model", "Local browser model files (~4 GB).", Path.Combine(localApp, "Google", "Chrome", "User Data", "OptGuideOnDeviceModel"), SafetyLevel.Optional, CleanMode.ClearContents, false, "Chrome may re-download this if browser features stay enabled."),
                 new("Optional", "Chrome Service Worker Cache", "Offline web app service worker cache.", Path.Combine(localApp, "Google", "Chrome", "User Data", "Default", "Service Worker"), SafetyLevel.Optional, CleanMode.ClearContents, false, "Offline site data rebuilds on next visit."),
                 new("Optional", "UnityHub Templates", "Starter project templates.", Path.Combine(roamingApp, "UnityHub", "Templates"), SafetyLevel.Optional, CleanMode.ClearContents, false, "Re-downloads when creating new Unity templates.")
             };
+
+            // Dynamically include Firefox profile caches
+            var firefoxProfiles = Path.Combine(localApp, "Mozilla", "Firefox", "Profiles");
+            if (Directory.Exists(firefoxProfiles))
+            {
+                foreach (var prof in Directory.EnumerateDirectories(firefoxProfiles))
+                {
+                    var ffCache = Path.Combine(prof, "cache2", "entries");
+                    if (Directory.Exists(ffCache))
+                    {
+                        targets.Add(new StaticTarget(
+                            "Browser Caches",
+                            $"Firefox Cache ({Path.GetFileName(prof)})",
+                            "Mozilla Firefox cached web files.",
+                            ffCache,
+                            SafetyLevel.ZeroRisk,
+                            CleanMode.ClearContents,
+                            true));
+                    }
+                }
+            }
 
             // Dynamically add *-updater folders in AppData\Local
             if (Directory.Exists(localApp))

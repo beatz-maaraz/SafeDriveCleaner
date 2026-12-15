@@ -26,3 +26,4 @@ C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\n
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\Views\TrayFlyoutWindow.g.cs
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\GeneratedInternalTypeHelper.g.cs
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\SafeDriveCleaner_MarkupCompile.lref
+C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\SafeDriv.8FA00A55.Up2Date

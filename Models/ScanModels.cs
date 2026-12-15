@@ -127,6 +127,15 @@ public sealed record InstalledAppInfo(
     string UninstallCommand = "",
     string IconPath = "");
 
+public sealed record HistoryEntry(
+    DateTime Timestamp,
+    string Kind,
+    string Message)
+{
+    public string TimeDisplay => Timestamp.ToString("HH:mm:ss");
+    public string DateTimeDisplay => Timestamp.ToString("yyyy-MM-dd HH:mm:ss");
+}
+
 public sealed record CleanExecutionResult(
     int ItemsProcessed,
     long ReclaimedBytes,

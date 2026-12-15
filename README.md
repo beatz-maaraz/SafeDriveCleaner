@@ -1,4 +1,4 @@
-# SafeDrive Cleaner v3.0 (Build 3.0.0)
+# SafeDrive Cleaner v3.3 (Build 3.3.0)
 
 **SafeDrive Cleaner** is a native Windows 11 desktop utility built with **.NET 10 WPF + WinForms Tray**, designed to safely analyze `C:\` disk usage, surface developer/IDE/system bloat, clean temporary files with mandatory safety confirmation, manage installed apps and matched setup installers, and run with a low-RAM startup footprint.
 
@@ -13,13 +13,15 @@
 - Folder breakdown table measuring `Downloads`, `Documents`, `Pictures`, `Videos`, `Music`, `AppData\Local`, `AppData\Roaming`, `Program Files`, `Program Files (x86)`, `ProgramData`, and virtual mounts (`CrossDevice`).
 
 ### 2. Deep C: Folder Tree Explorer
-- Recursive `C:\` analyzer (`DriveTreeScannerService`) calculating real disk sizes, percentage-of-parent share bars, file counts, and last-modified timestamps.
+- Recursive `C:\` analyzer (`DriveTreeScannerService`) up to depth 5 calculating real disk sizes, percentage-of-parent share bars, file counts, and last-modified timestamps.
+- Live **Drive Tree Analysis** breakdown strip (`Bloat`, `AI/SDK`, `OS`) plus category filter chips (`All Folders`, `Caches & Bloat`, `AI & SDKs`, `User Files`, `Heavy (>=1 GB)`) and instant folder/path search (`TreeSearchBox`).
 - Junction & reparse-point safe (`FileSystemHelper.MeasurePath`) so virtual phone mounts or OS links never double-count space.
 - Dynamic bloat detection (`node_modules`, `.venv`, `build`, `.dart_tool`, `scratch`, `ota-artifacts`, `Crashpad`, `SquirrelTemp`, `Cache`, `Code Cache`, `GPUCache`, `DawnGraphiteCache`, `Logs`).
-- Color-coded `CategoryTag` classification pills (`TreeTagToForegroundConverter` / `TreeTagToBackgroundConverter`), animated 90° rotating expand chevrons, and **Expand Top** / **Expand Heavy (>=100 MB)** / **Collapse All** / **Clean Selected Folder...** actions.
+- Color-coded `CategoryTag` classification pills (`Build Bloat`, `Safe Cache`, `AI / Models`, `IDE / SDK`, `Protected OS`, `Virtual / Link`, `Downloads`, `Media & Docs`, `Installed Apps`, `AppData`), animated 90° rotating expand chevrons, and **Expand Top** / **Expand Heavy (>=100 MB)** / **Collapse All** / **Clean Selected Folder...** actions.
 
 ### 3. Junk & Caches
-- Zero-risk temp & crash dumps (`%TEMP%`, `C:\Windows\Temp`, `Local\CrashDumps`, `WER`, `.gradle\.tmp`), browser HTTP/Code caches (Chrome & Edge), and rebuildable dev caches (`.dartServer`, `.gradle\caches`, updater caches).
+- Zero-risk temp & crash dumps (`%TEMP%`, `C:\Windows\Temp`, `WinGet` temp, `Local\CrashDumps`, `WER`, `.gradle\.tmp`), browser HTTP/Code/GPU caches (Chrome, Edge, Brave, Firefox), GPU shader caches (`D3DSCache`, NVIDIA `DXCache`/`GLCache`, AMD `DxCache`), Windows Update/Delivery Optimization caches, and rebuildable IDE/dev caches (`.dartServer`, VS Code, Cursor, Antigravity, `.gradle\caches`, `uv`, `pip`, `npm`, `pnpm`).
+- Filterable via chips (`All Caches`, `Zero-Risk & Temp`, `Browser & GPU`, `Dev & IDE Caches`, `Optional & System`) with live category breakdown totals.
 - Version-aware IDE/SDK protection (`KeepNewestSdkVersions`): flags only older `AndroidStudio*` / Android `ndk\*` folders while keeping the latest version untouched.
 - Every deletion opens `ConfirmationDialog` (no silent destructive deletion), with extra verification checkboxes required for sensitive items.
 
@@ -55,17 +57,21 @@
 
 ---
 
-## Memory Management & Low-RAM Design
+## Memory Management & Performance Design
 
 1. **Cached Startup Scan Report (`ScanReportService`, `Models/ScanReport.cs`)**:
    - On first run (or whenever a deep scan or cleanup completes), SafeDrive Cleaner saves a compact JSON report to `%LocalAppData%\SafeDriveCleaner\scan_report.json`.
    - On subsequent launches (when **Use Cached Scan Report on Startup** is enabled in Settings), it loads the saved report in milliseconds, automatically prunes any files/folders that no longer exist on disk, resets checkboxes safely, and avoids re-crawling `C:\` at startup.
-2. **Heap Compaction & Working Set Trimming (`Helpers/MemoryManager.cs`)**:
+2. **Fast NTFS Scanning & UI Responsiveness**:
+   - `FileSystemHelper.MeasurePath` uses single-pass zero-allocation `FileSystemEnumerable`, `DriveTreeScannerService` uses single-pass `EnumerateFileSystemInfos`, `Progress<string>` UI updates are throttled (~110 ms), and `BulkObservableCollection<T>` updates DataGrids in a single batch notification.
+3. **Structured Activity History (`ViewLogs`)**:
+   - `HistoryGrid` displays color-coded event badges (`Scan`, `Cleaned`, `Memory`, `Update`, `Error`), timestamps, session reclaimed totals, filter chips, instant search, and one-click **Copy Log**.
+4. **Heap Compaction & Working Set Trimming (`Helpers/MemoryManager.cs`)**:
    - Runs `GC.Collect(..., blocking: true, compacting: true)` + LOH compaction (`GCLargeObjectHeapCompactionMode.CompactOnce`) + `SetProcessWorkingSetSizeEx` working-set trim automatically after heavy deep scans and when minimized to tray.
    - Live status bar indicator (`RAM: XX MB · Optimize`) lets users monitor and trim memory in one click.
-3. **Collection, UI & Scanner Efficiency**:
+5. **Collection, UI & Scanner Efficiency**:
    - **UI Virtualization**: `DataGrid` and `TreeView` enable row/column virtualization and container recycling (`VirtualizingPanel.IsVirtualizing="True"`, `VirtualizationMode="Recycling"`).
-   - **Bounded Buffers**: `AppIconConverter` caps cached bitmaps (`160`), `LogList` caps UI history rows (`300`), and `DriveTreeScannerService` caps deep subtree display nodes (`150` per folder beyond root depth).
+   - **Bounded Buffers**: `AppIconConverter` caps cached bitmaps (`160`), history events are capped (`300`), and `DriveTreeScannerService` caps deep subtree display nodes (`150` per folder beyond root depth).
    - **Size-First & Bucket-Clear Scanning**: `LargeFilesAndOverviewScanner` filters files below size thresholds *before* string allocation/hashing, and `DuplicateFinderService` clears unique-size buckets before computing SHA-256 hashes.
 
 ---
@@ -144,6 +150,6 @@ dotnet publish .\SafeDriveCleaner.csproj -c Release -r win-x64 --self-contained 
 ```
 
 ### Installer Output
-- **Project Installer**: `Step-by-step installer\SafeDriveCleanerSetup-3.0.0.exe`
-- **Desktop Installer**: `C:\Users\Beatz-Elitzz\Desktop\Step-by-step installer\SafeDriveCleanerSetup-3.0.0.exe`
+- **Project Installer**: `Step-by-step installer\SafeDriveCleanerSetup-3.3.0.exe`
+- **Desktop Installer**: `C:\Users\Beatz-Elitzz\Desktop\Step-by-step installer\SafeDriveCleanerSetup-3.3.0.exe`
 - **Wizard Flow (`SafeDriveCleaner.iss`)**: Welcome (with custom sidebar graphic) → Destination Folder → Start Menu Folder → Desktop Shortcut Task → Ready to Install → Progress → Completion.
