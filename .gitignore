@@ -1,0 +1,6 @@
+safedrive_core/target/
+Uninstaller/bin/
+Uninstaller/obj/
+Step-by-step installer/*.pdb
+*.user
+.vs/

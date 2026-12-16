@@ -1,0 +1,18 @@
+[package]
+name = "safedrive_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "safedrive_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rayon = "1.10"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

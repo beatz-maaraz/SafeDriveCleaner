@@ -12,10 +12,10 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>SafeDriveCleaner</AssemblyName>
     <Product>SafeDrive Cleaner</Product>
-    <Version>3.3.0</Version>
-    <AssemblyVersion>3.3.0.0</AssemblyVersion>
-    <FileVersion>3.3.0.0</FileVersion>
-    <DefaultItemExcludes>$(DefaultItemExcludes);SafeDriveCleaner.Tests\**</DefaultItemExcludes>
+    <Version>3.3.6</Version>
+    <AssemblyVersion>3.3.6.0</AssemblyVersion>
+    <FileVersion>3.3.6.0</FileVersion>
+    <DefaultItemExcludes>$(DefaultItemExcludes);SafeDriveCleaner.Tests\**;safedrive_core\**;Uninstaller\**</DefaultItemExcludes>
     <Description>Safe Windows C: Drive Cache, Orphaned AppData, Large File &amp; Duplicate Cleaner</Description>
   </PropertyGroup>
 
@@ -23,6 +23,12 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Resource Include="Assets\app.ico" />
+    <Content Include="safedrive_core\target\x86_64-pc-windows-gnu\release\safedrive_core.dll"
+             Condition="Exists('safedrive_core\target\x86_64-pc-windows-gnu\release\safedrive_core.dll')">
+      <Link>safedrive_core.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

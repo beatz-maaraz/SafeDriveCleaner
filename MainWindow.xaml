@@ -2,31 +2,75 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:SafeDriveCleaner.Helpers"
-        Title="SafeDrive Cleaner v3.3"
+        Title="SafeDrive Cleaner"
         Width="1140" Height="750"
         MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgWindow}"
         Foreground="{DynamicResource FgPrimary}"
         Icon="pack://application:,,,/Assets/app.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34"
+                        CornerRadius="10"
+                        GlassFrameThickness="0"
+                        ResizeBorderThickness="6"
+                        UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
 
     <Window.Resources>
         <Storyboard x:Key="PageEnterStoryboard">
             <DoubleAnimation Storyboard.TargetName="PageHost"
                              Storyboard.TargetProperty="Opacity"
-                             From="0.0" To="1.0" Duration="0:0:0.20">
-                <DoubleAnimation.EasingFunction>
-                    <CubicEase EasingMode="EaseOut"/>
-                </DoubleAnimation.EasingFunction>
-            </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="PageSlide"
-                             Storyboard.TargetProperty="Y"
-                             From="10" To="0" Duration="0:0:0.20">
+                             From="0.35" To="1.0" Duration="0:0:0.14"
+                             Timeline.DesiredFrameRate="120">
                 <DoubleAnimation.EasingFunction>
                     <CubicEase EasingMode="EaseOut"/>
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
         </Storyboard>
+
+        <Style x:Key="CaptionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource FgSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CapBg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CapBg" Property="Background" Value="{DynamicResource BgHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource FgPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CaptionCloseButtonStyle" TargetType="Button" BasedOn="{StaticResource CaptionButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CapBg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CapBg" Property="Background" Value="#C42B1C"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <Style x:Key="NavButtonStyle" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource FgSecondary}"/>
@@ -48,102 +92,96 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Unfilled -> Filled In-Place Crisp Vector Windows 11 Icon -->
-                                <Grid x:Name="IconHost"
-                                      Grid.Column="0"
-                                      Width="18"
-                                      Height="18"
+                                <!-- Native Windows 11 Segoe Fluent Icons with Smooth In-Place Fill Animation -->
+                                <Grid Grid.Column="0"
+                                      Width="20"
+                                      Height="20"
                                       SnapsToDevicePixels="True"
                                       UseLayoutRounding="True"
                                       HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"
-                                      RenderTransformOrigin="0.5,0.5">
-                                    <Grid.RenderTransform>
-                                        <ScaleTransform x:Name="IconScale" ScaleX="1" ScaleY="1"/>
-                                    </Grid.RenderTransform>
-                                    <Path x:Name="IconFillLayer"
-                                          Data="{Binding (helpers:NavIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource GlyphToGeoConverter}}"
-                                          Fill="{DynamicResource AccentBrush}"
-                                          Opacity="0"
-                                          Width="16"
-                                          Height="16"
-                                          Stretch="Uniform"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
-                                    <Path x:Name="IconStrokeLayer"
-                                          Data="{Binding (helpers:NavIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource GlyphToGeoConverter}}"
-                                          Stroke="{DynamicResource FgSecondary}"
-                                          StrokeThickness="1.9"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round"
-                                          Width="16"
-                                          Height="16"
-                                          Stretch="Uniform"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
+                                      VerticalAlignment="Center">
+                                    <TextBlock x:Name="BaseGlyph"
+                                               Text="{Binding (helpers:NavIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="16"
+                                               Width="20"
+                                               Height="20"
+                                               Padding="0,2,0,0"
+                                               TextAlignment="Center"
+                                               Foreground="{DynamicResource FgSecondary}"
+                                               TextOptions.TextFormattingMode="Ideal"/>
+                                    <Border x:Name="FillClip"
+                                            Width="20"
+                                            Height="0"
+                                            Opacity="0"
+                                            VerticalAlignment="Bottom"
+                                            HorizontalAlignment="Center"
+                                            ClipToBounds="True">
+                                        <TextBlock x:Name="FillGlyph"
+                                                   Text="{Binding (helpers:NavIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="16"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Padding="0,2,0,0"
+                                                   TextAlignment="Center"
+                                                   VerticalAlignment="Bottom"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   TextOptions.TextFormattingMode="Ideal"/>
+                                    </Border>
                                 </Grid>
 
                                 <ContentPresenter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="9,0,2,0"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsChecked" Value="False"/>
+                                </MultiTrigger.Conditions>
                                 <Setter TargetName="NavBg" Property="Background" Value="{DynamicResource BgHover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource FgPrimary}"/>
-                                <Setter TargetName="IconStrokeLayer" Property="Stroke" Value="{DynamicResource FgPrimary}"/>
-                                <Trigger.EnterActions>
+                                <Setter TargetName="BaseGlyph" Property="Foreground" Value="{DynamicResource FgPrimary}"/>
+                                <MultiTrigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0.16" Duration="0:0:0.16"/>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX" To="1.07" Duration="0:0:0.15">
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Height" To="11" Duration="0:0:0.15" Timeline.DesiredFrameRate="120">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY" To="1.07" Duration="0:0:0.15">
-                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.15" Timeline.DesiredFrameRate="120"/>
                                         </Storyboard>
                                     </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
+                                </MultiTrigger.EnterActions>
+                                <MultiTrigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.16"/>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Height" To="0" Duration="0:0:0.13" Timeline.DesiredFrameRate="120"/>
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.13" Timeline.DesiredFrameRate="120"/>
                                         </Storyboard>
                                     </BeginStoryboard>
-                                </Trigger.ExitActions>
-                            </Trigger>
+                                </MultiTrigger.ExitActions>
+                            </MultiTrigger>
 
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="NavBg" Property="Background" Value="{DynamicResource BgControl}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource FgPrimary}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter TargetName="IconStrokeLayer" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0.32" Duration="0:0:0.20">
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Height" To="20" Duration="0:0:0.22" Timeline.DesiredFrameRate="120">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
-                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.11" Value="1.12"/>
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.24" Value="1.0"/>
-                                            </DoubleAnimationUsingKeyFrames>
-                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.11" Value="1.12"/>
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.24" Value="1.0"/>
-                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.18" Timeline.DesiredFrameRate="120"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
                                 <Trigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="IconFillLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.15"/>
-                                            <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.15"/>
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Height" To="0" Duration="0:0:0.15" Timeline.DesiredFrameRate="120"/>
+                                            <DoubleAnimation Storyboard.TargetName="FillClip" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" Timeline.DesiredFrameRate="120"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
@@ -291,6 +329,7 @@
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
             <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
             <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+            <Setter Property="helpers:SmoothScrollHelper.EnableSmoothScroll" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TreeView">
@@ -380,11 +419,16 @@
             <Setter Property="CanUserDeleteRows" Value="False"/>
             <Setter Property="SelectionMode" Value="Single"/>
             <Setter Property="SelectionUnit" Value="FullRow"/>
-            <Setter Property="RowHeight" Value="42"/>
+            <Setter Property="MinRowHeight" Value="42"/>
+            <Setter Property="CanUserResizeColumns" Value="True"/>
             <Setter Property="EnableRowVirtualization" Value="True"/>
             <Setter Property="EnableColumnVirtualization" Value="True"/>
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
             <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+            <Setter Property="VirtualizingPanel.CacheLengthUnit" Value="Pixel"/>
+            <Setter Property="VirtualizingPanel.CacheLength" Value="300,300"/>
+            <Setter Property="helpers:SmoothScrollHelper.EnableSmoothScroll" Value="True"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -465,6 +509,8 @@
         <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <EventSetter Event="PreviewMouseLeftButtonUp" Handler="DataGridRow_PreviewMouseLeftButtonUp"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridRow">
@@ -523,60 +569,69 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="228"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <Grid x:Name="WindowShellRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="34"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-        <!-- Left Navigation Sidebar (Windows 11 Settings rail with single gliding selector pill) -->
-        <Border Grid.Column="0" Background="{DynamicResource BgSidebar}" Padding="14,16">
-            <Grid x:Name="NavRailHost">
-                <DockPanel>
-                    <!-- Brand + Primary Actions -->
-                    <StackPanel DockPanel.Dock="Top" Margin="2,0,2,14">
-                        <StackPanel Orientation="Horizontal" Margin="2,0,0,14">
-                            <Image Source="{StaticResource AppIconSmall}" Width="22" Height="22" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <TextBlock Text="SafeDrive Cleaner" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" VerticalAlignment="Center"/>
-                            <Border Background="{DynamicResource BgControl}" CornerRadius="6" Padding="6,2" Margin="7,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="v3.3" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                            </Border>
+        <!-- Custom Windows 11 Title Bar (No Version Badge Clutter) -->
+        <DockPanel Grid.Row="0" Background="{DynamicResource BgSidebar}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource CaptionButtonStyle}" ToolTip="Minimize" Click="MinimizeWindow_Click">
+                    <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                </Button>
+                <Button Style="{StaticResource CaptionButtonStyle}" ToolTip="Maximize / Restore" Click="MaximizeRestoreWindow_Click">
+                    <TextBlock x:Name="MaximizeGlyph" Text="&#xE922;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                </Button>
+                <Button Style="{StaticResource CaptionCloseButtonStyle}" ToolTip="Close" Click="CloseWindow_Click">
+                    <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                </Button>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                <Image Source="{StaticResource AppIconSmall}" Width="16" Height="16" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="SafeDrive Cleaner" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="222"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Navigation Sidebar (Windows 11 Settings rail with single gliding selector pill) -->
+            <Border Grid.Column="0" Background="{DynamicResource BgSidebar}" Padding="14,10,14,16">
+                <Grid x:Name="NavRailHost">
+                    <DockPanel>
+                        <!-- Primary Actions -->
+                        <StackPanel DockPanel.Dock="Top" Margin="2,0,2,14">
+                            <Button x:Name="RunAllScansButton" Style="{StaticResource PrimaryButton}" Height="36" Margin="0,0,0,8" Click="RunAllScans_Click">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ScanButtonIcon"
+                                               Text="&#xE721;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="14.5"
+                                               Foreground="{DynamicResource AccentText}"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="Scan C: Drive" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="QuickClearTempButton" Height="34" Click="QuickClearTemp_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xED62;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="14.5"
+                                               Foreground="{DynamicResource FgPrimary}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+                                    <TextBlock Text="Clear Temp Files" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
-
-                        <Button x:Name="RunAllScansButton" Style="{StaticResource PrimaryButton}" Height="36" Margin="0,0,0,8" Click="RunAllScans_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Path x:Name="ScanButtonIcon"
-                                      Data="M 10.5,3 A 7.5,7.5 0 1 0 10.5,18 A 7.5,7.5 0 1 0 10.5,3 M 16.2,16.2 L 21,21"
-                                      Stroke="{DynamicResource AccentText}"
-                                      StrokeThickness="2.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      Width="14"
-                                      Height="14"
-                                      Stretch="Uniform"
-                                      Margin="0,0,8,0"
-                                      VerticalAlignment="Center"/>
-                                <TextBlock Text="Scan C: Drive" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button x:Name="QuickClearTempButton" Height="34" Click="QuickClearTemp_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="M 4,6 H 20 M 9,6 V 3.5 H 15 V 6 M 6.5,6 L 7.5,20.5 H 16.5 L 17.5,6 M 10.2,10.5 V 16.5 M 13.8,10.5 V 16.5"
-                                      Stroke="{DynamicResource FgPrimary}"
-                                      StrokeThickness="2.1"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      Width="15"
-                                      Height="15"
-                                      Stretch="Uniform"
-                                      VerticalAlignment="Center"
-                                      Margin="0,0,8,0"/>
-                                <TextBlock Text="Clear Temp Files" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
 
                     <!-- Bottom Drive Meter + Settings/History -->
                     <StackPanel DockPanel.Dock="Bottom">
@@ -622,7 +677,7 @@
                             </DockPanel>
                         </RadioButton>
 
-                        <RadioButton x:Name="NavOrphans" GroupName="MainNav" Style="{StaticResource NavButtonStyle}" helpers:NavIcon.Glyph="&#xE74C;" Tag="3" Checked="Nav_Checked">
+                        <RadioButton x:Name="NavOrphans" GroupName="MainNav" Style="{StaticResource NavButtonStyle}" helpers:NavIcon.Glyph="&#xE71D;" Tag="3" Checked="Nav_Checked">
                             <DockPanel>
                                 <Border x:Name="BadgeOrphans" DockPanel.Dock="Right" Visibility="Collapsed" Background="{DynamicResource BgControl}" CornerRadius="8" Padding="6,1" VerticalAlignment="Center">
                                     <TextBlock x:Name="BadgeOrphansText" FontSize="11" Foreground="{DynamicResource FgPrimary}"/>
@@ -679,10 +734,7 @@
                 <RowDefinition Height="38"/>
             </Grid.RowDefinitions>
 
-            <Grid x:Name="PageHost" Grid.Row="0" Margin="26,20,26,12">
-                <Grid.RenderTransform>
-                    <TranslateTransform x:Name="PageSlide" Y="0"/>
-                </Grid.RenderTransform>
+            <Grid x:Name="PageHost" Grid.Row="0" Margin="24,18,24,10">
 
                 <!-- VIEW 0: Overview -->
                 <Grid x:Name="ViewOverview" Visibility="Visible">
@@ -693,14 +745,14 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,16">
+                    <DockPanel Grid.Row="0" Margin="0,0,0,14">
                         <StackPanel>
-                            <TextBlock Text="Storage Overview" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                            <TextBlock Text="Check C: drive usage, clear temporary files, or scan cleanup categories." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Storage Overview" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock Text="C: drive health and quick cleanup" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
                             <Border x:Name="AdminStatusPill"
-                                    Height="32"
+                                    Height="30"
                                     Background="{DynamicResource BgCard}"
                                     BorderBrush="{DynamicResource BorderCard}"
                                     BorderThickness="1"
@@ -708,15 +760,13 @@
                                     Padding="10,0"
                                     VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path x:Name="AdminShieldPath"
-                                          Data="M 12,2.5 L 4,5.5 V 11.5 C 4,16.5 7.4,20.5 12,22 C 16.6,20.5 20,16.5 20,11.5 V 5.5 Z"
-                                          Stroke="{DynamicResource AccentBrush}"
-                                          StrokeThickness="2.0"
-                                          Fill="Transparent"
-                                          Width="13" Height="13"
-                                          Stretch="Uniform"
-                                          VerticalAlignment="Center"
-                                          Margin="0,0,7,0"/>
+                                    <TextBlock x:Name="AdminShieldPath"
+                                               Text="&#xEA18;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="13.5"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0"/>
                                     <TextBlock x:Name="AdminBadgeText"
                                                Text="Standard User"
                                                FontSize="12"
@@ -726,22 +776,18 @@
                                 </StackPanel>
                             </Border>
                             <Button x:Name="RestartAdminButton"
-                                    Height="32"
+                                    Height="30"
                                     Margin="8,0,0,0"
                                     Padding="12,0"
                                     VerticalAlignment="Center"
                                     Click="RestartAdmin_Click">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Data="M 6,11 H 18 V 20 H 6 Z M 8.5,11 V 7.5 A 3.5,3.5 0 0 1 15.5,7.5 V 11"
-                                          Stroke="{DynamicResource FgPrimary}"
-                                          StrokeThickness="2.0"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round"
-                                          Width="12" Height="12"
-                                          Stretch="Uniform"
-                                          Margin="0,0,6,0"
-                                          VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE72E;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource FgPrimary}"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center"/>
                                     <TextBlock Text="Run as Admin" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -755,8 +801,10 @@
                                 <TextBlock Text="Local Disk (C:)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
                                 <TextBlock x:Name="DriveHeaderStats" DockPanel.Dock="Right" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
                             </DockPanel>
-                            <ProgressBar x:Name="OverviewDriveBar" Height="10" Minimum="0" Maximum="100" Value="0"
-                                         Background="{DynamicResource BgControl}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
+                            <Border Background="{DynamicResource BgControl}" CornerRadius="5" Height="10" ClipToBounds="True">
+                                <ProgressBar x:Name="OverviewDriveBar" Height="10" Minimum="0" Maximum="100" Value="0"
+                                             Background="Transparent" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
+                            </Border>
                             <DockPanel Margin="0,8,0,0">
                                 <TextBlock x:Name="DriveDetailLine" FontSize="12" Foreground="{DynamicResource FgSecondary}"/>
                                 <TextBlock x:Name="SessionCleanedLine" DockPanel.Dock="Right" Text="Cleaned this session: 0 B" FontSize="12" Foreground="{DynamicResource FgSecondary}" HorizontalAlignment="Right"/>
@@ -832,8 +880,22 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Folder" Binding="{Binding Name}" Width="210" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="100" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Description" Binding="{Binding Note}" Width="330" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Path" Binding="{Binding FullPath}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Description" Binding="{Binding Note}" Width="1.2*" IsReadOnly="True">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Path" Binding="{Binding FullPath}" Width="1.4*" IsReadOnly="True">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
@@ -845,49 +907,54 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <DockPanel Grid.Row="0" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="C: Folder Tree Explorer" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                            <TextBlock x:Name="TreeSummaryText" Text="Full recursive structure of C:\ with deep folder share, classification tags, and bloat detection." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Drive Tree" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock x:Name="TreeSummaryText" Text="Folder sizes and bloat breakdown" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,6" VerticalAlignment="Center" HorizontalAlignment="Right">
-                            <TextBlock x:Name="TreeAnalysisBreakdownText" Text="Scan tree for live bloat breakdown" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource AccentBrush}"/>
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="TreeAnalysisBreakdownText" Text="Ready to scan" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
                         </Border>
                     </DockPanel>
 
-                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="Scan Full C: Tree" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanTree_Click"/>
-                            <Button Content="Expand Top" Margin="0,0,8,0" Click="ExpandTreeTop_Click"/>
-                            <Button Content="Expand Heavy (>=100 MB)" Margin="0,0,8,0" Click="ExpandTreeHeavy_Click"/>
-                            <Button Content="Collapse All" Click="CollapseTreeAll_Click"/>
-                        </StackPanel>
-                        <Button x:Name="CleanTreeFolderButton" DockPanel.Dock="Right" Content="Clean Selected Folder..." Style="{StaticResource DangerButton}" IsEnabled="False" HorizontalAlignment="Right" Click="CleanSelectedTreeNode_Click"/>
-                    </DockPanel>
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Scan Full C: Tree" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanTree_Click"/>
+                                    <Button Content="Expand Top" Margin="0,0,8,0" Click="ExpandTreeTop_Click"/>
+                                    <Button Content="Expand Heavy (>=100 MB)" Margin="0,0,8,0" Click="ExpandTreeHeavy_Click"/>
+                                    <Button Content="Collapse All" Click="CollapseTreeAll_Click"/>
+                                </StackPanel>
+                                <Button x:Name="CleanTreeFolderButton" DockPanel.Dock="Right" Content="Clean Selected Folder..." Style="{StaticResource DangerButton}" IsEnabled="False" HorizontalAlignment="Right" Click="CleanSelectedTreeNode_Click"/>
+                            </DockPanel>
 
-                    <DockPanel Grid.Row="2" Margin="0,0,0,10">
-                        <TextBox x:Name="TreeSearchBox"
-                                 DockPanel.Dock="Right"
-                                 Width="230"
-                                 Style="{StaticResource SearchTextBoxStyle}"
-                                 Tag="Filter folder or path..."
-                                 TextChanged="TreeSearchBox_TextChanged"/>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <RadioButton x:Name="TreeFilterAll" GroupName="TreeFilter" Content="All Folders" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="TreeFilter_Changed"/>
-                            <RadioButton x:Name="TreeFilterBloat" GroupName="TreeFilter" Content="Caches &amp; Bloat" Style="{StaticResource FilterChipStyle}" Tag="Bloat" Checked="TreeFilter_Changed"/>
-                            <RadioButton x:Name="TreeFilterAiSdk" GroupName="TreeFilter" Content="AI &amp; SDKs" Style="{StaticResource FilterChipStyle}" Tag="AiSdk" Checked="TreeFilter_Changed"/>
-                            <RadioButton x:Name="TreeFilterUser" GroupName="TreeFilter" Content="User Files" Style="{StaticResource FilterChipStyle}" Tag="User" Checked="TreeFilter_Changed"/>
-                            <RadioButton x:Name="TreeFilterHeavy" GroupName="TreeFilter" Content="Heavy (>=1 GB)" Style="{StaticResource FilterChipStyle}" Tag="Heavy" Checked="TreeFilter_Changed"/>
+                            <Separator Background="{DynamicResource BorderCard}" Margin="0,9,0,9"/>
+
+                            <DockPanel>
+                                <TextBox x:Name="TreeSearchBox"
+                                         DockPanel.Dock="Right"
+                                         Width="240"
+                                         Style="{StaticResource SearchTextBoxStyle}"
+                                         Tag="Filter folder or path..."
+                                         TextChanged="TreeSearchBox_TextChanged"/>
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="TreeFilterAll" GroupName="TreeFilter" Content="All Folders" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="TreeFilter_Changed"/>
+                                    <RadioButton x:Name="TreeFilterBloat" GroupName="TreeFilter" Content="Caches &amp; Bloat" Style="{StaticResource FilterChipStyle}" Tag="Bloat" Checked="TreeFilter_Changed"/>
+                                    <RadioButton x:Name="TreeFilterAiSdk" GroupName="TreeFilter" Content="AI &amp; SDKs" Style="{StaticResource FilterChipStyle}" Tag="AiSdk" Checked="TreeFilter_Changed"/>
+                                    <RadioButton x:Name="TreeFilterUser" GroupName="TreeFilter" Content="User Files" Style="{StaticResource FilterChipStyle}" Tag="User" Checked="TreeFilter_Changed"/>
+                                    <RadioButton x:Name="TreeFilterHeavy" GroupName="TreeFilter" Content="Heavy (>=1 GB)" Style="{StaticResource FilterChipStyle}" Tag="Heavy" Checked="TreeFilter_Changed"/>
+                                </WrapPanel>
+                            </DockPanel>
                         </StackPanel>
-                    </DockPanel>
+                    </Border>
 
                     <!-- Unique Drive Tree Column Header Strip -->
-                    <Border Grid.Row="3" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1,1,1,0" CornerRadius="10,10,0,0" Padding="32,7,14,7">
+                    <Border Grid.Row="2" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1,1,1,0" CornerRadius="10,10,0,0" Padding="32,7,14,7">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="Modified" Width="88" TextAlignment="Right" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource FgSecondary}"/>
                             <TextBlock DockPanel.Dock="Right" Text="Size" Width="82" TextAlignment="Right" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource FgSecondary}" Margin="0,0,10,0"/>
@@ -897,7 +964,7 @@
                         </DockPanel>
                     </Border>
 
-                    <TreeView x:Name="DriveTree" Grid.Row="4" SelectedItemChanged="DriveTree_SelectedItemChanged">
+                    <TreeView x:Name="DriveTree" Grid.Row="3" SelectedItemChanged="DriveTree_SelectedItemChanged">
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                                 <DockPanel LastChildFill="True" Margin="0,1">
@@ -943,7 +1010,7 @@
                         </TreeView.ItemTemplate>
                     </TreeView>
 
-                    <Border Grid.Row="5" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="4" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="TreeDetailText" Text="Expand C:\ to inspect Users, AppData, ProgramData, and Windows folders." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -956,38 +1023,56 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                        <TextBlock Text="Junk &amp; Caches" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                        <TextBlock x:Name="CacheSummaryText" Text="Temporary files, browser &amp; GPU shader caches, app updaters, and developer package caches." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
-                    </StackPanel>
-
-                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="Scan Caches" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanCaches_Click"/>
-                            <Button Content="Safe Only" Margin="0,0,8,0" Click="SelectZeroRisk_Click"/>
-                            <Button Content="Select Shown" Margin="0,0,8,0" Click="SelectAllCaches_Click"/>
-                            <Button Content="Clear" Click="ClearCachesSelection_Click"/>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Junk &amp; Caches" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock x:Name="CacheSummaryText" Text="Temp, browser, GPU and dev caches" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock x:Name="CacheSelectedSummary" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <Button Content="Clean Selected..." Style="{StaticResource DangerButton}" Click="CleanCaches_Click"/>
-                        </StackPanel>
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="CacheSummaryChip" Text="0 items (0 B)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
                     </DockPanel>
 
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
-                        <RadioButton x:Name="CacheFilterAll" GroupName="CacheFilter" Content="All Caches" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="CacheFilter_Changed"/>
-                        <RadioButton x:Name="CacheFilterTemp" GroupName="CacheFilter" Content="Zero-Risk &amp; Temp" Style="{StaticResource FilterChipStyle}" Tag="Temp" Checked="CacheFilter_Changed"/>
-                        <RadioButton x:Name="CacheFilterBrowserGpu" GroupName="CacheFilter" Content="Browser &amp; GPU" Style="{StaticResource FilterChipStyle}" Tag="BrowserGpu" Checked="CacheFilter_Changed"/>
-                        <RadioButton x:Name="CacheFilterDev" GroupName="CacheFilter" Content="Dev &amp; IDE Caches" Style="{StaticResource FilterChipStyle}" Tag="Dev" Checked="CacheFilter_Changed"/>
-                        <RadioButton x:Name="CacheFilterOptional" GroupName="CacheFilter" Content="Optional &amp; System" Style="{StaticResource FilterChipStyle}" Tag="Optional" Checked="CacheFilter_Changed"/>
-                    </StackPanel>
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Scan Caches" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanCaches_Click"/>
+                                    <Button Content="Safe Only" Margin="0,0,8,0" Click="SelectZeroRisk_Click"/>
+                                    <Button Content="Select Shown" Margin="0,0,8,0" Click="SelectAllCaches_Click"/>
+                                    <Button Content="Clear" Click="ClearCachesSelection_Click"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="CacheSelectedSummary" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Content="Clean Selected..." Style="{StaticResource DangerButton}" Click="CleanCaches_Click"/>
+                                </StackPanel>
+                            </DockPanel>
 
-                    <DataGrid x:Name="CacheGrid" Grid.Row="3" SelectionChanged="CandidateGrid_SelectionChanged">
+                            <Separator Background="{DynamicResource BorderCard}" Margin="0,9,0,9"/>
+
+                            <DockPanel>
+                                <TextBox x:Name="CacheSearchBox"
+                                         DockPanel.Dock="Right"
+                                         Width="240"
+                                         Style="{StaticResource SearchTextBoxStyle}"
+                                         Tag="Search caches or paths..."
+                                         TextChanged="CacheSearchBox_TextChanged"/>
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="CacheFilterAll" GroupName="CacheFilter" Content="All Caches" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="CacheFilter_Changed"/>
+                                    <RadioButton x:Name="CacheFilterTemp" GroupName="CacheFilter" Content="Zero-Risk &amp; Temp" Style="{StaticResource FilterChipStyle}" Tag="Temp" Checked="CacheFilter_Changed"/>
+                                    <RadioButton x:Name="CacheFilterBrowserGpu" GroupName="CacheFilter" Content="Browser &amp; GPU" Style="{StaticResource FilterChipStyle}" Tag="BrowserGpu" Checked="CacheFilter_Changed"/>
+                                    <RadioButton x:Name="CacheFilterDev" GroupName="CacheFilter" Content="Dev &amp; IDE Caches" Style="{StaticResource FilterChipStyle}" Tag="Dev" Checked="CacheFilter_Changed"/>
+                                    <RadioButton x:Name="CacheFilterOptional" GroupName="CacheFilter" Content="Optional &amp; System" Style="{StaticResource FilterChipStyle}" Tag="Optional" Checked="CacheFilter_Changed"/>
+                                </WrapPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="CacheGrid" Grid.Row="2" SelectionChanged="CandidateGrid_SelectionChanged">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="" Width="44">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -996,9 +1081,16 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="240" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="145" IsReadOnly="True"/>
-                            <DataGridTemplateColumn Header="Safety" Width="135">
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="1.1*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="140" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="Safety" Width="125">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding Safety, Converter={StaticResource SafetyBgConverter}}" CornerRadius="6" Padding="7,2" HorizontalAlignment="Left">
@@ -1007,12 +1099,20 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="95" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Note" Binding="{Binding SuggestionNote}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Note" Binding="{Binding SuggestionNote}" Width="1.7*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="ToolTip" Value="{Binding Path}"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Border Grid.Row="4" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,10,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Open Folder" Padding="10,4" Margin="10,0,0,0" Click="OpenSelectedFolder_Click"/>
                             <TextBlock x:Name="SelectedDetailText" Text="Click any row to view its full path and open it in File Explorer." FontSize="12" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -1028,22 +1128,19 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="Apps, Leftovers &amp; Setup EXEs" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                            <TextBlock x:Name="OrphanSummaryText" Text="Uninstall installed apps, remove downloaded setup EXEs, or clean leftover AppData &amp; extra app caches." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Apps &amp; Leftovers" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock x:Name="OrphanSummaryText" Text="Installed apps and leftover cleanup" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                            <Button Content="Scan Apps &amp; EXEs" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanOrphans_Click"/>
-                            <Button Content="Remove Selected..." Style="{StaticResource DangerButton}" Click="CleanOrphans_Click"/>
-                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Content="Scan Apps" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" HorizontalAlignment="Right" Click="ScanOrphans_Click"/>
                     </DockPanel>
 
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="0.92*"/>
-                            <ColumnDefinition Width="14"/>
-                            <ColumnDefinition Width="1.08*"/>
+                            <ColumnDefinition Width="0.92*" MinWidth="280"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.08*" MinWidth="320"/>
                         </Grid.ColumnDefinitions>
 
                         <!-- Left Panel: Installed Apps + Uninstall & Open Location -->
@@ -1061,41 +1158,38 @@
                                         <TextBlock x:Name="InstalledAppsCountText" Text="0 apps" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                                     </Border>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Data="M 3.5,3.5 H 10 V 10 H 3.5 Z M 14,3.5 H 20.5 V 10 H 14 Z M 3.5,14 H 10 V 20.5 H 3.5 Z M 14,14 H 20.5 V 20.5 H 14 Z"
-                                              Fill="{DynamicResource AccentBrush}"
-                                              Stroke="{DynamicResource AccentBrush}"
-                                              StrokeThickness="1.6"
-                                              Width="14" Height="14"
-                                              Stretch="Uniform"
-                                              Margin="0,0,8,0"
-                                              VerticalAlignment="Center"/>
-                                        <TextBlock Text="Installed Apps" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="&#xE71D;"
+                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="Installed Apps" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DockPanel>
 
                                 <TextBox x:Name="InstalledAppSearchBox"
                                          Grid.Row="1"
                                          Style="{StaticResource SearchTextBoxStyle}"
-                                         Tag="Search installed apps, publishers, or sources..."
-                                         Margin="0,0,0,10"
-                                         ToolTip="Filter installed programs or setup packages"
+                                         Tag="Search installed apps..."
+                                         Margin="0,0,0,8"
                                          TextChanged="InstalledAppSearchBox_TextChanged"/>
 
                                 <DataGrid x:Name="InstalledAppsGrid" Grid.Row="2" SelectionChanged="InstalledAppsGrid_SelectionChanged">
                                     <DataGrid.Columns>
-                                        <DataGridTemplateColumn Header="Installed App" Width="*" IsReadOnly="True" SortMemberPath="Name">
+                                        <DataGridTemplateColumn Header="App" Width="1.4*" IsReadOnly="True" SortMemberPath="Name">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource BgControl}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Center" ClipToBounds="True">
+                                                        <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource BgControl}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center" ClipToBounds="True">
                                                             <Grid>
-                                                                <Path Data="M 3.5,3.5 H 10 V 10 H 3.5 Z M 14,3.5 H 20.5 V 10 H 14 Z M 3.5,14 H 10 V 20.5 H 3.5 Z M 14,14 H 20.5 V 20.5 H 14 Z"
-                                                                      Fill="{DynamicResource AccentBrush}"
-                                                                      Opacity="0.65"
-                                                                      Width="12" Height="12"
-                                                                      Stretch="Uniform"
-                                                                      HorizontalAlignment="Center"
-                                                                      VerticalAlignment="Center"/>
+                                                                <TextBlock Text="&#xE71D;"
+                                                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                           FontSize="11.5"
+                                                                           Foreground="{DynamicResource AccentBrush}"
+                                                                           Opacity="0.65"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"/>
                                                                 <Image Source="{Binding IconPath, Converter={StaticResource AppIconConverter}}"
                                                                        Width="20"
                                                                        Height="20"
@@ -1104,51 +1198,77 @@
                                                                        VerticalAlignment="Center"/>
                                                             </Grid>
                                                         </Border>
-                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource FgPrimary}" FontWeight="Medium"/>
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource FgPrimary}" FontWeight="Medium"/>
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="Publisher" Binding="{Binding Publisher}" Width="110" IsReadOnly="True"/>
-                                        <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="86" IsReadOnly="True"/>
+                                        <DataGridTextColumn Header="Publisher" Binding="{Binding Publisher}" Width="*" IsReadOnly="True">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="Type" Binding="{Binding Source}" Width="82" IsReadOnly="True"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
 
                                 <DockPanel Grid.Row="3" Margin="0,8,0,0">
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Button x:Name="OpenInstalledLocationButton" Content="Open Folder" Padding="10,5" Margin="0,0,6,0" IsEnabled="False" Click="OpenInstalledAppLocation_Click"/>
-                                        <Button x:Name="UninstallSelectedAppButton" Content="Uninstall App..." Style="{StaticResource DangerButton}" Padding="11,5" IsEnabled="False" Click="UninstallSelectedApp_Click"/>
+                                        <Button x:Name="OpenInstalledLocationButton" Content="Open" Padding="10,5" Margin="0,0,6,0" IsEnabled="False" Click="OpenInstalledAppLocation_Click"/>
+                                        <Button x:Name="UninstallSelectedAppButton" Content="Uninstall" Style="{StaticResource DangerButton}" Padding="11,5" IsEnabled="False" Click="UninstallSelectedApp_Click"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="InstalledAppSelectedText" Text="Select an installed app to uninstall or open folder." FontSize="11.5" Foreground="{DynamicResource FgSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="InstalledAppSelectedText" Text="Select an app" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 </DockPanel>
                             </Grid>
                         </Border>
 
-                        <!-- Right Panel: Leftover Folders, Matched Setup EXEs & Extra App Clean -->
+                        <!-- Resizable Splitter -->
+                        <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" ToolTip="Drag to resize panels"/>
+
+                        <!-- Right Panel: Cleanup Items -->
                         <Border Grid.Column="2" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <RadioButton x:Name="OrphanFilterAll" GroupName="OrphanFilter" Content="All Cleanup" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="OrphanFilter_Changed"/>
-                                    <RadioButton x:Name="OrphanFilterLeftover" GroupName="OrphanFilter" Content="Leftover Folders" Style="{StaticResource FilterChipStyle}" Tag="Leftover" Checked="OrphanFilter_Changed"/>
-                                    <RadioButton x:Name="OrphanFilterSetupExe" GroupName="OrphanFilter" Content="Matched EXEs" Style="{StaticResource FilterChipStyle}" Tag="Setup" Checked="OrphanFilter_Changed"/>
-                                    <RadioButton x:Name="OrphanFilterExtra" GroupName="OrphanFilter" Content="Extra App Clean" Style="{StaticResource FilterChipStyle}" Tag="Extra" Checked="OrphanFilter_Changed"/>
-                                </StackPanel>
-
-                                <DockPanel Grid.Row="1" Margin="0,0,0,8">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="Select Shown" Padding="10,4" Margin="0,0,6,0" Click="SelectAllOrphans_Click"/>
-                                        <Button Content="Clear" Padding="10,4" Click="ClearOrphansSelection_Click"/>
+                                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                    <Border DockPanel.Dock="Right" Background="{DynamicResource BgControl}" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="OrphanCleanupCountText" Text="0 items" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE74D;"
+                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="Cleanup Items" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="OrphanSelectedSummary" DockPanel.Dock="Right" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                 </DockPanel>
 
-                                <DataGrid x:Name="OrphanGrid" Grid.Row="2" SelectionChanged="CandidateGrid_SelectionChanged">
+                                <TextBox x:Name="OrphanSearchBox"
+                                         Grid.Row="1"
+                                         Style="{StaticResource SearchTextBoxStyle}"
+                                         Tag="Search leftovers or setups..."
+                                         Margin="0,0,0,8"
+                                         TextChanged="OrphanSearchBox_TextChanged"/>
+
+                                <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <RadioButton x:Name="OrphanFilterAll" GroupName="OrphanFilter" Content="All" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="OrphanFilter_Changed"/>
+                                    <RadioButton x:Name="OrphanFilterLeftover" GroupName="OrphanFilter" Content="Old Folders" Style="{StaticResource FilterChipStyle}" Tag="Leftover" Checked="OrphanFilter_Changed"/>
+                                    <RadioButton x:Name="OrphanFilterSetupExe" GroupName="OrphanFilter" Content="Setup EXEs" Style="{StaticResource FilterChipStyle}" Tag="Setup" Checked="OrphanFilter_Changed"/>
+                                    <RadioButton x:Name="OrphanFilterExtra" GroupName="OrphanFilter" Content="App Caches" Style="{StaticResource FilterChipStyle}" Tag="Extra" Checked="OrphanFilter_Changed"/>
+                                </WrapPanel>
+
+                                <DataGrid x:Name="OrphanGrid" Grid.Row="3" SelectionChanged="CandidateGrid_SelectionChanged">
                                     <DataGrid.Columns>
                                         <DataGridTemplateColumn Header="" Width="40">
                                             <DataGridTemplateColumn.CellTemplate>
@@ -1157,12 +1277,38 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="Item / EXE Name" Binding="{Binding Name}" Width="165" IsReadOnly="True"/>
-                                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="135" IsReadOnly="True"/>
-                                        <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="82" IsReadOnly="True"/>
-                                        <DataGridTextColumn Header="Details" Binding="{Binding SuggestionNote}" Width="*" IsReadOnly="True"/>
+                                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="1.2*" IsReadOnly="True">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="Type" Binding="{Binding Category}" Width="125" IsReadOnly="True"/>
+                                        <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="80" IsReadOnly="True"/>
+                                        <DataGridTextColumn Header="Note" Binding="{Binding SuggestionNote}" Width="1.4*" IsReadOnly="True">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                    <Setter Property="ToolTip" Value="{Binding Path}"/>
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
+
+                                <DockPanel Grid.Row="4" Margin="0,8,0,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Select All" Padding="10,5" Margin="0,0,6,0" Click="SelectAllOrphans_Click"/>
+                                        <Button Content="Clear" Padding="10,5" Click="ClearOrphansSelection_Click"/>
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock x:Name="OrphanSelectedSummary" Text="Selected: 0 (0 B)" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <Button Content="Delete..." Style="{StaticResource DangerButton}" Padding="11,5" Click="CleanOrphans_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
                             </Grid>
                         </Border>
                     </Grid>
@@ -1184,25 +1330,50 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="Large Files Across C:" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                        <TextBlock Text="Large unwanted files (>=50 MB) across C: — installers, ISOs, AI models, SDK caches, logs, and personal media." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
-                    </StackPanel>
-
-                    <DockPanel Grid.Row="1" Margin="0,0,0,10">
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="Scan Large Files" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanLargeAndOverview_Click"/>
-                            <Button Content="Clear Selection" Margin="0,0,12,0" Click="ClearLargeSelection_Click"/>
-                            <RadioButton x:Name="LargeFilterAll" GroupName="LargeFilter" Content="All" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="LargeFilter_Changed"/>
-                            <RadioButton x:Name="LargeFilterSystem" GroupName="LargeFilter" Content="Non-Personal / Bloat" Style="{StaticResource FilterChipStyle}" Tag="System" Checked="LargeFilter_Changed"/>
-                            <RadioButton x:Name="LargeFilterInstallers" GroupName="LargeFilter" Content="Installers &amp; ISOs" Style="{StaticResource FilterChipStyle}" Tag="Installer" Checked="LargeFilter_Changed"/>
-                            <RadioButton x:Name="LargeFilterPersonal" GroupName="LargeFilter" Content="Videos &amp; Other" Style="{StaticResource FilterChipStyle}" Tag="Personal" Checked="LargeFilter_Changed"/>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Large Files &amp; AI Models" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock Text="Files 50 MB+ and local AI models" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock x:Name="LargeSelectedSummary" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <Button Content="Delete Selected..." Style="{StaticResource DangerButton}" Click="CleanLarge_Click"/>
-                        </StackPanel>
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="LargeSummaryChip" Text="0 files (0 B)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
                     </DockPanel>
+
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Scan Large Files" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ScanLargeAndOverview_Click"/>
+                                    <Button Content="Select Shown" Margin="0,0,8,0" Click="SelectAllLarge_Click"/>
+                                    <Button Content="Clear" Margin="0,0,8,0" Click="ClearLargeSelection_Click"/>
+                                    <Button Content="Open Folder" Click="OpenSelectedFolder_Click"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="LargeSelectedSummary" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Content="Delete Selected..." Style="{StaticResource DangerButton}" Click="CleanLarge_Click"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Separator Background="{DynamicResource BorderCard}" Margin="0,9,0,9"/>
+
+                            <DockPanel>
+                                <TextBox x:Name="LargeSearchBox"
+                                         DockPanel.Dock="Right"
+                                         Width="240"
+                                         Style="{StaticResource SearchTextBoxStyle}"
+                                         Tag="Search files or AI models..."
+                                         TextChanged="LargeSearchBox_TextChanged"/>
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="LargeFilterAll" GroupName="LargeFilter" Content="All" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="LargeFilter_Changed"/>
+                                    <RadioButton x:Name="LargeFilterAiModels" GroupName="LargeFilter" Content="AI Models" Style="{StaticResource FilterChipStyle}" Tag="AiModels" Checked="LargeFilter_Changed"/>
+                                    <RadioButton x:Name="LargeFilterInstallers" GroupName="LargeFilter" Content="Installers &amp; ISOs" Style="{StaticResource FilterChipStyle}" Tag="Installer" Checked="LargeFilter_Changed"/>
+                                    <RadioButton x:Name="LargeFilterSystem" GroupName="LargeFilter" Content="System &amp; SDK" Style="{StaticResource FilterChipStyle}" Tag="System" Checked="LargeFilter_Changed"/>
+                                    <RadioButton x:Name="LargeFilterPersonal" GroupName="LargeFilter" Content="Videos &amp; Other" Style="{StaticResource FilterChipStyle}" Tag="Personal" Checked="LargeFilter_Changed"/>
+                                </WrapPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
 
                     <DataGrid x:Name="LargeFilesGrid" Grid.Row="2" SelectionChanged="CandidateGrid_SelectionChanged">
                         <DataGrid.Columns>
@@ -1213,11 +1384,44 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="File Name" Binding="{Binding Name}" Width="260" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="File / Model" Width="1.5*" IsReadOnly="True" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="26" Height="26" CornerRadius="6" Background="{DynamicResource BgControl}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Center" ClipToBounds="True">
+                                                <Grid>
+                                                    <TextBlock Text="&#xE8A5;"
+                                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource FgSecondary}"
+                                                               Opacity="0.6"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                    <Image Source="{Binding Path, Converter={StaticResource FileThumbConverter}}"
+                                                           Width="22"
+                                                           Height="22"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Type" Binding="{Binding Category}" Width="165" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Modified" Binding="{Binding LastModifiedDisplay}" Width="95" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="95" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Note" Binding="{Binding SuggestionNote}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Modified" Binding="{Binding LastModifiedDisplay}" Width="92" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Details" Binding="{Binding SuggestionNote}" Width="1.4*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="ToolTip" Value="{Binding Path}"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -1240,27 +1444,44 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="Duplicates &amp; Overlapping Apps" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                        <TextBlock x:Name="DuplicateSummaryBanner" Text="Finds exact identical files (SHA-256) and side-by-side application/SDK duplicates." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
-                    </StackPanel>
-
-                    <DockPanel Grid.Row="1" Margin="0,0,0,10">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <CheckBox x:Name="DupDownloadsCheck" Content="Downloads" IsChecked="True" Margin="0,0,10,0"/>
-                            <CheckBox x:Name="DupDocumentsCheck" Content="Documents" IsChecked="True" Margin="0,0,10,0"/>
-                            <CheckBox x:Name="DupDesktopCheck" Content="Desktop" IsChecked="True" Margin="0,0,10,0"/>
-                            <CheckBox x:Name="DupPicturesCheck" Content="Pictures" IsChecked="False" Margin="0,0,10,0"/>
-                            <CheckBox x:Name="DupVideosCheck" Content="Videos" IsChecked="False" Margin="0,0,12,0"/>
-                            <Button Content="Scan Duplicates" Style="{StaticResource PrimaryButton}" Click="ScanDuplicates_Click"/>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Duplicates" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock x:Name="DuplicateSummaryBanner" Text="Identical files and app overlaps" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock x:Name="DupSelectedSummary" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <Button Content="Keep Newest" Margin="0,0,8,0" Click="KeepNewestDuplicates_Click"/>
-                            <Button Content="Keep Oldest" Margin="0,0,8,0" Click="KeepOldestDuplicates_Click"/>
-                            <Button Content="Delete Selected..." Style="{StaticResource DangerButton}" Click="CleanDuplicates_Click"/>
-                        </StackPanel>
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="DupSummaryChip" Text="0 groups (0 B)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
                     </DockPanel>
+
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <DockPanel>
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox x:Name="DupDownloadsCheck" Content="Downloads" IsChecked="True" Margin="0,0,12,0"/>
+                                    <CheckBox x:Name="DupDocumentsCheck" Content="Documents" IsChecked="True" Margin="0,0,12,0"/>
+                                    <CheckBox x:Name="DupDesktopCheck" Content="Desktop" IsChecked="True" Margin="0,0,12,0"/>
+                                    <CheckBox x:Name="DupPicturesCheck" Content="Pictures" IsChecked="False" Margin="0,0,12,0"/>
+                                    <CheckBox x:Name="DupVideosCheck" Content="Videos" IsChecked="False" Margin="0,0,12,0"/>
+                                </WrapPanel>
+                                <Button DockPanel.Dock="Right" Content="Scan Duplicates" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="ScanDuplicates_Click"/>
+                            </DockPanel>
+
+                            <Separator Background="{DynamicResource BorderCard}" Margin="0,9,0,9"/>
+
+                            <DockPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Select All" Margin="0,0,8,0" Click="SelectAllDuplicates_Click"/>
+                                    <Button Content="Keep Newest" Margin="0,0,8,0" Click="KeepNewestDuplicates_Click"/>
+                                    <Button Content="Keep Oldest" Click="KeepOldestDuplicates_Click"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="DupSelectedSummary" Text="Selected: 0 (0 B)" FontSize="12" Foreground="{DynamicResource FgSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Content="Delete Selected..." Style="{StaticResource DangerButton}" Click="CleanDuplicates_Click"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
 
                     <DataGrid x:Name="DuplicateGrid" Grid.Row="2" SelectionChanged="DuplicateGrid_SelectionChanged">
                         <DataGrid.Columns>
@@ -1271,21 +1492,50 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="240" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Group" Binding="{Binding GroupId}" Width="95" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="90" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Modified" Binding="{Binding DateDisplay}" Width="130" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Path" Binding="{Binding FullPath}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="1.1*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Group" Binding="{Binding GroupId}" Width="92" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="88" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Modified" Binding="{Binding DateDisplay}" Width="125" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Path" Binding="{Binding FullPath}" Width="1.7*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="ToolTip" Value="{Binding FullPath}"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <TextBlock Grid.Row="3" Text="Overlapping Apps, Side-by-Side Editions &amp; Multiple SDK Versions" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,12,0,6"/>
+                    <TextBlock Grid.Row="3" Text="Overlapping Apps &amp; SDKs" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,10,0,6"/>
 
                     <DataGrid x:Name="AppOverlapsGrid" Grid.Row="4">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Detected Overlap" Binding="{Binding Name}" Width="240" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Total Size" Binding="{Binding SizeDisplay}" Width="100" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Details" Binding="{Binding Note}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Detected Overlap" Binding="{Binding Name}" Width="1.1*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Total Size" Binding="{Binding SizeDisplay}" Width="95" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Details" Binding="{Binding Note}" Width="1.7*" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -1308,8 +1558,8 @@
 
                     <DockPanel Grid.Row="0" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="Activity History" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                            <TextBlock x:Name="HistorySummaryText" Text="Timeline of scans, cleaned files, memory optimizations, and update checks." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Activity History" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                            <TextBlock x:Name="HistorySummaryText" Text="Scans, cleanups and memory logs" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
                             <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,0" VerticalAlignment="Center">
@@ -1320,21 +1570,23 @@
                         </StackPanel>
                     </DockPanel>
 
-                    <DockPanel Grid.Row="1" Margin="0,0,0,10">
-                        <TextBox x:Name="HistorySearchBox"
-                                 DockPanel.Dock="Right"
-                                 Width="230"
-                                 Style="{StaticResource SearchTextBoxStyle}"
-                                 Tag="Search activity log..."
-                                 TextChanged="HistorySearchBox_TextChanged"/>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <RadioButton x:Name="HistoryFilterAll" GroupName="HistoryFilter" Content="All Events" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="HistoryFilter_Changed"/>
-                            <RadioButton x:Name="HistoryFilterScan" GroupName="HistoryFilter" Content="Scans" Style="{StaticResource FilterChipStyle}" Tag="Scan" Checked="HistoryFilter_Changed"/>
-                            <RadioButton x:Name="HistoryFilterCleaned" GroupName="HistoryFilter" Content="Cleaned" Style="{StaticResource FilterChipStyle}" Tag="Cleaned" Checked="HistoryFilter_Changed"/>
-                            <RadioButton x:Name="HistoryFilterMemory" GroupName="HistoryFilter" Content="Memory" Style="{StaticResource FilterChipStyle}" Tag="Memory" Checked="HistoryFilter_Changed"/>
-                            <RadioButton x:Name="HistoryFilterUpdates" GroupName="HistoryFilter" Content="Updates &amp; Errors" Style="{StaticResource FilterChipStyle}" Tag="UpdateError" Checked="HistoryFilter_Changed"/>
-                        </StackPanel>
-                    </DockPanel>
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,10">
+                        <DockPanel>
+                            <TextBox x:Name="HistorySearchBox"
+                                     DockPanel.Dock="Right"
+                                     Width="240"
+                                     Style="{StaticResource SearchTextBoxStyle}"
+                                     Tag="Search activity log..."
+                                     TextChanged="HistorySearchBox_TextChanged"/>
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <RadioButton x:Name="HistoryFilterAll" GroupName="HistoryFilter" Content="All Events" Style="{StaticResource FilterChipStyle}" IsChecked="True" Tag="All" Checked="HistoryFilter_Changed"/>
+                                <RadioButton x:Name="HistoryFilterScan" GroupName="HistoryFilter" Content="Scans" Style="{StaticResource FilterChipStyle}" Tag="Scan" Checked="HistoryFilter_Changed"/>
+                                <RadioButton x:Name="HistoryFilterCleaned" GroupName="HistoryFilter" Content="Cleaned" Style="{StaticResource FilterChipStyle}" Tag="Cleaned" Checked="HistoryFilter_Changed"/>
+                                <RadioButton x:Name="HistoryFilterMemory" GroupName="HistoryFilter" Content="Memory" Style="{StaticResource FilterChipStyle}" Tag="Memory" Checked="HistoryFilter_Changed"/>
+                                <RadioButton x:Name="HistoryFilterUpdates" GroupName="HistoryFilter" Content="Updates &amp; Errors" Style="{StaticResource FilterChipStyle}" Tag="UpdateError" Checked="HistoryFilter_Changed"/>
+                            </WrapPanel>
+                        </DockPanel>
+                    </Border>
 
                     <DataGrid x:Name="HistoryGrid" Grid.Row="2" SelectionChanged="HistoryGrid_SelectionChanged">
                         <DataGrid.Columns>
@@ -1351,7 +1603,7 @@
                             <DataGridTextColumn Header="Event Details" Binding="{Binding Message}" Width="*" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
                                         <Setter Property="ToolTip" Value="{Binding Message}"/>
                                         <Setter Property="VerticalAlignment" Value="Center"/>
                                     </Style>
@@ -1365,66 +1617,66 @@
                     </Border>
                 </Grid>
 
-                <!-- VIEW 6: Settings (Aligned Grid Layout + Clear Labels) -->
+                <!-- VIEW 6: Settings (Compact, Clean Windows 11 Layout) -->
                 <ScrollViewer x:Name="ViewSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Stretch" Margin="0,0,14,12">
-                        <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
-                        <TextBlock Text="Choose how the app looks, what it scans, and how it asks before deleting." FontSize="12.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,18"/>
+                        <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}"/>
+                        <TextBlock Text="Appearance, scanning and safety" FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,14"/>
 
                         <!-- Appearance & System Tray -->
-                        <TextBlock Text="Appearance &amp; System Tray" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
+                        <TextBlock Text="General" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,6"/>
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                             <StackPanel>
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Dark Mode" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Switch between Windows Dark and Windows Light theme." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Dark Mode" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Switch between Dark and Light theme" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetDarkThemeToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Minimize to System Tray on Close" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Clicking Close (X) keeps the tray icon running for quick temp cleanups. Use Tray -> Exit to quit." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Minimize to Tray" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Keep tray icon active when closed" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetTrayCloseToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Scan C: Drive Automatically on Startup" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Refreshes caches, folders, and leftover apps automatically when the app opens." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Auto-Scan on Launch" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Refresh C: usage automatically at startup" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetAutoScanToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Check for Updates on Startup" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Checks for newer SafeDrive Cleaner installers when the app launches." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Check Updates on Launch" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Look for newer local setups at startup" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetAutoUpdateToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
@@ -1432,17 +1684,17 @@
                         </Border>
 
                         <!-- Scanning Rules -->
-                        <TextBlock Text="Scanning Rules" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
+                        <TextBlock Text="Scanning" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,6"/>
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                             <StackPanel>
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Minimum Duplicate Size" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Only look for duplicate files at or above this size." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Min Duplicate Size" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Minimum size for duplicate detection" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <ComboBox x:Name="SetDupMinCombo" Grid.Column="1" Width="115" VerticalAlignment="Center" SelectionChanged="SettingsComboChanged">
                                         <ComboBoxItem Content="5 MB" Tag="5"/>
@@ -1453,16 +1705,16 @@
                                     </ComboBox>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Minimum Large Installer / ISO Size" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Flag installers, zips, and ISO images larger than this size." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Min Large File Size" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Minimum size for Large Files view" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <ComboBox x:Name="SetLargeMinCombo" Grid.Column="1" Width="115" VerticalAlignment="Center" SelectionChanged="SettingsComboChanged">
                                         <ComboBoxItem Content="50 MB" Tag="50"/>
@@ -1472,174 +1724,160 @@
                                     </ComboBox>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Include Code Build Folders in Duplicate Scan" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Also check build, .venv, and node_modules folders (keep off for faster normal file scans)." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Scan Code Build Folders" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Include build, .venv and node_modules" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetIncludeBuildToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Show Recycle Bin in Junk &amp; Caches" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Displays Recycle Bin size in scan results (never checked automatically)." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Recycle Bin" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Include Recycle Bin in cache results" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetRecycleBinToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Protect Latest Android Studio &amp; NDK" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Keeps your newest installed version safe and only lists older versions." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Keep Latest Android SDK" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Protect newest Studio &amp; NDK folder" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetKeepNewestSdkToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
 
-                        <!-- Safety & Confirmations -->
-                        <TextBlock Text="Safety &amp; Deletion Prompts" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
+                        <!-- Safety -->
+                        <TextBlock Text="Safety" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,6"/>
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                             <StackPanel>
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Ask Permission Before Deleting" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Always show the review window before removing selected items." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Confirm Before Deleting" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Show review popup before cleanup" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetAlwaysAskToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Extra Confirmation for Personal &amp; Leftover Files" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Requires ticking an extra checkbox before deleting ISOs, duplicates, or app folders." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Extra Sensitive Check" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Require confirmation tick on personal items" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetExtraSensitiveToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Skip Locked Files Automatically" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="If a file is open in another program, skip it and finish cleaning the rest." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Skip Locked Files" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Skip open files and continue cleanup" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetSkipLockedToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
 
-                        <!-- Memory & Scan Report Caching -->
-                        <TextBlock Text="Memory &amp; Startup Report" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,18">
+                        <!-- Memory & Rust Engine -->
+                        <TextBlock Text="Memory &amp; Engine" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,6"/>
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                             <StackPanel>
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Use Cached Scan Report on Startup (Low RAM Mode)" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Scans C: thoroughly on first run, saves a compact report, and checks against it on next launch without overloading RAM." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                    <CheckBox x:Name="SetCachedReportToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
-                                </Grid>
-
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
-
-                                <Grid Margin="0,0,0,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Auto-Optimize RAM After Scans &amp; Minimizing" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock Text="Compacts unused buffers automatically after deep scans and when minimized to the system tray." FontSize="12" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Auto-Trim RAM" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock Text="Rust working-set trim after scans &amp; minimize" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="SetAutoTrimMemoryToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Saved Scan Report" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock x:Name="CachedReportStatusText" Text="No saved report yet." FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Startup Cache Report" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock x:Name="CachedReportStatusText" Text="Active" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Content="Optimize RAM" Margin="0,0,8,0" Click="TrimMemory_Click"/>
-                                        <Button Content="Clear Report" Click="ClearReportCache_Click"/>
+                                        <Button Content="Clear Cache" Click="ClearReportCache_Click"/>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
 
-                        <!-- App Updates & Reset -->
-                        <TextBlock Text="App Updates &amp; About" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,8"/>
-                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="16">
+                        <!-- Updates & Config -->
+                        <TextBlock Text="Updates &amp; Reset" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimary}" Margin="0,0,0,6"/>
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="10" Padding="14,12">
                             <StackPanel>
-                                <Grid Margin="0,0,0,14">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                            <TextBlock Text="SafeDrive Cleaner v3.3 (Build 3.3.0)" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock x:Name="UpdateStatusText" Text="Last checked: Never" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="EngineStatusText" Text="SafeDrive Cleaner — Rust Engine" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock x:Name="UpdateStatusText" Text="Up to date" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button x:Name="InstallUpdateButton" Content="Install Update" Style="{StaticResource PrimaryButton}" Visibility="Collapsed" Margin="0,0,8,0" Click="InstallUpdate_Click"/>
-                                        <Button x:Name="CheckUpdatesButton" Content="Check for Updates" Click="CheckUpdates_Click"/>
+                                        <Button x:Name="CheckUpdatesButton" Content="Check Updates" Click="CheckUpdates_Click"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,14"/>
+                                <Separator Background="{DynamicResource BorderCard}" Margin="0,0,0,10"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Configuration File" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
-                                        <TextBlock x:Name="SettingsPathText" FontSize="11.5" Foreground="{DynamicResource FgSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Settings File" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource FgPrimary}"/>
+                                        <TextBlock x:Name="SettingsPathText" FontSize="11" Foreground="{DynamicResource FgSecondary}" Margin="0,1,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <Button Grid.Column="1" Content="Reset Defaults" VerticalAlignment="Center" Click="ResetSettings_Click"/>
                                 </Grid>
@@ -1681,5 +1919,6 @@
             </Border>
         </Grid>
         </Border>
+        </Grid>
     </Grid>
 </Window>

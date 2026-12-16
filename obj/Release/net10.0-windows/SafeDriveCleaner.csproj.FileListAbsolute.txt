@@ -27,3 +27,8 @@ C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\n
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\GeneratedInternalTypeHelper.g.cs
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\SafeDriveCleaner_MarkupCompile.lref
 C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\SafeDriv.8FA00A55.Up2Date
+C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\bin\Release\net10.0-windows\safedrive_core.dll
+C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\SafeDriveCleaner_Content.g.cs
+C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\SafeDriveCleaner.sourcelink.json
+C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\Views\UninstallConfirmDialog.baml
+C:\Users\Beatz-Elitzz\.gemini\antigravity\scratch\SafeDriveCleaner\obj\Release\net10.0-windows\Views\UninstallConfirmDialog.g.cs

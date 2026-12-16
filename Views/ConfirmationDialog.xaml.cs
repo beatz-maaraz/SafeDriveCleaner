@@ -1,4 +1,7 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using SafeDriveCleaner.Helpers;
 using SafeDriveCleaner.Models;
 using SafeDriveCleaner.Services;
@@ -29,7 +32,7 @@ public partial class ConfirmationDialog : Window
         var totalBytes = active.Sum(i => i.SizeBytes);
         bool hasSensitive = _requireExtraCheck && active.Any(i => i.IsSensitiveOrRisky);
 
-        SummaryText.Text = $"{active.Count} item(s) selected — locked files are skipped automatically.";
+        SummaryText.Text = $"{active.Count} of {_items.Count} item(s) checked (locked files skipped).";
         HeaderSizePill.Text = FileSystemHelper.FormatBytes(totalBytes);
         LiveTotalText.Text = $"Selected: {active.Count} item(s) ({FileSystemHelper.FormatBytes(totalBytes)})";
 
@@ -37,6 +40,35 @@ public partial class ConfirmationDialog : Window
         ConfirmSensitiveCheck.Visibility = hasSensitive ? Visibility.Visible : Visibility.Collapsed;
 
         ConfirmButton.IsEnabled = active.Count > 0 && (!hasSensitive || ConfirmSensitiveCheck.IsChecked == true);
+    }
+
+    private void ItemRow_Click(object sender, MouseButtonEventArgs e)
+    {
+        // Let direct checkbox press handle itself cleanly without double-toggling.
+        DependencyObject? cur = e.OriginalSource as DependencyObject;
+        while (cur is not null)
+        {
+            if (cur is CheckBox) return;
+            cur = VisualTreeHelper.GetParent(cur);
+        }
+
+        if (sender is FrameworkElement fe && fe.DataContext is CleanupCandidate item)
+        {
+            item.IsSelected = !item.IsSelected;
+            RefreshState();
+        }
+    }
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in _items) item.IsSelected = true;
+        RefreshState();
+    }
+
+    private void SelectNone_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in _items) item.IsSelected = false;
+        RefreshState();
     }
 
     private void ItemCheckChanged(object sender, RoutedEventArgs e) => RefreshState();

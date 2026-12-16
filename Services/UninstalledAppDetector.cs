@@ -108,10 +108,9 @@ public sealed class UninstalledAppDetector
                     progress?.Report($"Measuring potential orphan: {name}...");
                     var (bytes, files, modified) = FileSystemHelper.MeasurePath(dir, ct);
 
-                    var ageDays = (DateTime.Now - modified).Days;
                     var suggestion = modified == DateTime.MinValue
-                        ? "Empty folder with no matching installed app."
-                        : $"No matching installed app found. Last used {modified:yyyy-MM-dd} ({ageDays}d ago).";
+                        ? "Empty leftover folder"
+                        : $"Unused since {modified:yyyy-MM-dd}";
 
                     findings.Add(new CleanupCandidate
                     {
@@ -399,7 +398,7 @@ public sealed class UninstalledAppDetector
                         Category = "Setup EXE (Installed)",
                         Name = Path.GetFileName(file),
                         Description = $"Matches installed app: {matched.App.Name}",
-                        SuggestionNote = "App is already installed — you can remove this setup installer to free space, or uninstall the app from the left panel.",
+                        SuggestionNote = $"Setup for {matched.App.Name} (installed)",
                         Path = file,
                         SizeBytes = fi.Length,
                         FileCount = 1,
@@ -416,6 +415,207 @@ public sealed class UninstalledAppDetector
         }
 
         return results.OrderByDescending(r => r.SizeBytes).ToList();
+    }
+
+    public static (string FileName, string Arguments) ParseAndNormalizeUninstallCommand(string raw)
+    {
+        var trimmed = raw.Trim();
+        if (string.IsNullOrEmpty(trimmed)) return (string.Empty, string.Empty);
+
+        string file;
+        string args;
+
+        if (trimmed.StartsWith('"'))
+        {
+            int endQuote = trimmed.IndexOf('"', 1);
+            if (endQuote > 1)
+            {
+                file = trimmed[1..endQuote];
+                args = trimmed[(endQuote + 1)..].Trim();
+            }
+            else
+            {
+                file = trimmed.Trim('"');
+                args = string.Empty;
+            }
+        }
+        else
+        {
+            int exeIdx = trimmed.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+            if (exeIdx >= 0)
+            {
+                int split = exeIdx + 4;
+                file = trimmed[..split].Trim();
+                args = trimmed[split..].Trim();
+            }
+            else
+            {
+                int firstSpace = trimmed.IndexOf(' ');
+                if (firstSpace > 0)
+                {
+                    file = trimmed[..firstSpace];
+                    args = trimmed[(firstSpace + 1)..].Trim();
+                }
+                else
+                {
+                    file = trimmed;
+                    args = string.Empty;
+                }
+            }
+        }
+
+        // Convert `MsiExec.exe /I{GUID}` (Repair/Modify) to `/X{GUID}` (Uninstall).
+        var exeName = Path.GetFileName(file);
+        if (exeName.Equals("msiexec.exe", StringComparison.OrdinalIgnoreCase) ||
+            exeName.Equals("msiexec", StringComparison.OrdinalIgnoreCase))
+        {
+            args = Regex.Replace(args, @"(?i)(^|\s)/I(?=\{|\s|$)", "$1/X");
+        }
+
+        return (file, args);
+    }
+
+    public static List<CleanupCandidate> FindRelatedAppResidues(
+        InstalledAppInfo app,
+        bool includeInstallLocationIfExists,
+        CancellationToken ct = default)
+    {
+        var results = new List<CleanupCandidate>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var localLow = Path.Combine(userProfile, "AppData", "LocalLow");
+        var roamingApp = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+
+        var cleanLoc = app.Location.Trim('"');
+        if (includeInstallLocationIfExists &&
+            cleanLoc != "—" &&
+            Directory.Exists(cleanLoc) &&
+            !IsProtectedSystemDirectory(cleanLoc))
+        {
+            var (bytes, files, modified) = FileSystemHelper.MeasurePath(cleanLoc, ct);
+            seen.Add(cleanLoc);
+            results.Add(new CleanupCandidate
+            {
+                IsSelected = true,
+                Category = "Remaining Install Folder",
+                Name = Path.GetFileName(cleanLoc.TrimEnd(Path.DirectorySeparatorChar)),
+                Description = $"Remaining folder for {app.Name}",
+                SuggestionNote = $"Leftover install folder remaining after uninstalling {app.Name}.",
+                Path = cleanLoc,
+                SizeBytes = bytes,
+                FileCount = files,
+                LastModified = modified == DateTime.MinValue ? DateTime.Now : modified,
+                Safety = SafetyLevel.Orphaned,
+                Mode = CleanMode.DeleteFolder
+            });
+        }
+
+        var matchTokens = BuildAppMatchTokens(app, cleanLoc);
+        var searchRoots = new (string Label, string Dir)[]
+        {
+            ("AppData\\Local", localApp),
+            ("AppData\\LocalLow", localLow),
+            ("AppData\\Roaming", roamingApp),
+            ("ProgramData", programData)
+        };
+
+        foreach (var (label, root) in searchRoots)
+        {
+            if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) continue;
+
+            IEnumerable<string> dirs;
+            try { dirs = Directory.EnumerateDirectories(root); }
+            catch { continue; }
+
+            foreach (var dir in dirs)
+            {
+                ct.ThrowIfCancellationRequested();
+                var di = new DirectoryInfo(dir);
+                if ((di.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+
+                var name = di.Name;
+                if (SystemAndAllowlistedFolders.Contains(name)) continue;
+
+                var norm = Normalize(name);
+                if (norm.Length < 4) continue;
+                if (!matchTokens.Any(t => t.Length >= 4 && (norm.Equals(t, StringComparison.OrdinalIgnoreCase) ||
+                                                          norm.Contains(t, StringComparison.OrdinalIgnoreCase) ||
+                                                          t.Contains(norm, StringComparison.OrdinalIgnoreCase))))
+                {
+                    continue;
+                }
+
+                if (!seen.Add(dir)) continue;
+
+                var (bytes, files, modified) = FileSystemHelper.MeasurePath(dir, ct);
+                results.Add(new CleanupCandidate
+                {
+                    IsSelected = true,
+                    Category = $"App Data ({label})",
+                    Name = name,
+                    Description = $"App data folder for {app.Name}",
+                    SuggestionNote = $"Associated {label} data for {app.Name}.",
+                    Path = dir,
+                    SizeBytes = bytes,
+                    FileCount = files,
+                    LastModified = modified == DateTime.MinValue ? DateTime.Now : modified,
+                    Safety = SafetyLevel.Orphaned,
+                    Mode = CleanMode.DeleteFolder
+                });
+            }
+        }
+
+        foreach (var setup in FindDownloadedInstallersMatchingInstalled([app], ct))
+        {
+            if (!seen.Add(setup.Path)) continue;
+            setup.IsSelected = true;
+            results.Add(setup);
+        }
+
+        return results.OrderByDescending(r => r.SizeBytes).ToList();
+    }
+
+    private static List<string> BuildAppMatchTokens(InstalledAppInfo app, string cleanLoc)
+    {
+        var tokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void Add(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw) || raw == "—") return;
+            var stripped = StripNoiseTokens(raw);
+            var n = Normalize(stripped);
+            if (n.Length >= 4) tokens.Add(n);
+            foreach (var part in stripped.Split([' ', '-', '_', '.'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pn = Normalize(part);
+                if (pn.Length >= 4) tokens.Add(pn);
+            }
+        }
+
+        Add(app.Name);
+        if (cleanLoc != "—") Add(Path.GetFileName(cleanLoc.TrimEnd(Path.DirectorySeparatorChar)));
+        return tokens.ToList();
+    }
+
+    private static bool IsProtectedSystemDirectory(string path)
+    {
+        var trimmed = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string[] blocked =
+        [
+            @"C:",
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "WindowsApps"
+        ];
+        return blocked.Any(b => !string.IsNullOrEmpty(b) && trimmed.Equals(b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
     }
 
     private static string ResolveCandidateIconPath(string appName, string iconPath, string installLocation, string uninstallCommand)

@@ -58,14 +58,17 @@ public static class MemoryManager
             GC.WaitForPendingFinalizers();
         }
 
-        try
+        if (!RustCoreEngine.TryTrimWorkingSet())
         {
-            using var proc = Process.GetCurrentProcess();
-            SetProcessWorkingSetSizeEx(proc.Handle, -1, -1, 0);
-        }
-        catch
-        {
-            // Safe fallback if OS rejects working set trim in restricted contexts.
+            try
+            {
+                using var proc = Process.GetCurrentProcess();
+                SetProcessWorkingSetSizeEx(proc.Handle, -1, -1, 0);
+            }
+            catch
+            {
+                // Safe fallback if OS rejects working set trim in restricted contexts.
+            }
         }
 
         long after = GetWorkingSetBytes();

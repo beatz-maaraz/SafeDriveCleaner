@@ -84,7 +84,7 @@ public partial class App : Application
             var largeScanner = new LargeFilesAndOverviewScanner();
             var large = await largeScanner.ScanLargeUserItemsAsync(null, settings, cts.Token);
 
-            Console.WriteLine($"VERIFY_OK|FreeGB={drive.FreeBytes / 1073741824.0:N2}|Caches={caches.Count}|Apps={audit.InstalledApps.Count}|Orphans={audit.OrphanedFolders.Count}|LargeItems={large.Count}");
+            Console.WriteLine($"VERIFY_OK|Engine={(Helpers.RustCoreEngine.IsAvailable ? "Rust" : "Managed")}|FreeGB={drive.FreeBytes / 1073741824.0:N2}|Caches={caches.Count}|Apps={audit.InstalledApps.Count}|Orphans={audit.OrphanedFolders.Count}|LargeItems={large.Count}");
             return 0;
         }
         catch (Exception ex)

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using SafeDriveCleaner.Models;
 
 namespace SafeDriveCleaner.Services;
@@ -18,6 +19,11 @@ public sealed class LargeFilesAndOverviewScanner
     private static readonly HashSet<string> MediaExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".mp4", ".mkv", ".avi", ".mov", ".webm", ".wav", ".flac"
+    };
+
+    private static readonly HashSet<string> AiModelExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".gguf", ".safetensors", ".onnx", ".pt", ".pth", ".ckpt", ".mlmodel"
     };
 
     private static readonly HashSet<string> DumpAndLogExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -56,6 +62,10 @@ public sealed class LargeFilesAndOverviewScanner
                 ("Videos & Media", Path.Combine(userProfile, "Videos")),
                 ("User Temp", Path.Combine(localApp, "Temp")),
                 ("Ollama Models", Path.Combine(userProfile, ".ollama", "models")),
+                ("HuggingFace Models", Path.Combine(userProfile, ".cache", "huggingface")),
+                ("LM Studio Models", Path.Combine(userProfile, ".lmstudio", "models")),
+                ("LM Studio Cache", Path.Combine(userProfile, ".cache", "lm-studio")),
+                ("GPT4All Models", Path.Combine(localApp, "nomic.ai")),
                 ("Android SDK Images", Path.Combine(localApp, "Android", "Sdk", "system-images")),
                 ("NVIDIA Downloads", Path.Combine(programData, "NVIDIA Corporation")),
                 ("NVIDIA Cache", Path.Combine(programData, "NVIDIA")),
@@ -83,6 +93,7 @@ public sealed class LargeFilesAndOverviewScanner
             }
 
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var ollamaMap = BuildOllamaManifestLookup(userProfile);
 
             foreach (var (label, root) in scanRoots)
             {
@@ -113,11 +124,16 @@ public sealed class LargeFilesAndOverviewScanner
                                 var ext = file.Extension;
                                 bool isDiscImage = DiscImageExtensions.Contains(ext);
                                 bool isInstallerOrArchive = InstallerAndArchiveExtensions.Contains(ext);
+                                bool isAiModel = AiModelExtensions.Contains(ext)
+                                                 || file.FullName.Contains(@"\.ollama\models\", StringComparison.OrdinalIgnoreCase)
+                                                 || file.FullName.Contains(@"\huggingface\", StringComparison.OrdinalIgnoreCase)
+                                                 || file.FullName.Contains(@"\lm-studio\", StringComparison.OrdinalIgnoreCase)
+                                                 || file.FullName.Contains(@"\.lmstudio\", StringComparison.OrdinalIgnoreCase);
                                 bool isDumpOrLog = DumpAndLogExtensions.Contains(ext);
                                 bool isLargeMedia = MediaExtensions.Contains(ext) && file.Length >= minMediaBytes;
                                 bool isOtherLarge = file.Length >= Math.Max(minThresholdBytes * 2, 150L * 1024 * 1024);
 
-                                if (!isDiscImage && !isInstallerOrArchive && !isDumpOrLog && !isLargeMedia && !isOtherLarge)
+                                if (!isDiscImage && !isInstallerOrArchive && !isAiModel && !isDumpOrLog && !isLargeMedia && !isOtherLarge)
                                 {
                                     continue;
                                 }
@@ -125,13 +141,14 @@ public sealed class LargeFilesAndOverviewScanner
                                 if (!seen.Add(file.FullName)) continue;
 
                                 var (category, suggestion, safety) = ClassifyFile(file.FullName, ext, userProfile);
+                                var (displayName, resolvedNote) = ResolveAiModelDetails(file.FullName, file.Name, suggestion, ollamaMap);
                                 results.Add(new CleanupCandidate
                                 {
                                     IsSelected = false,
                                     Category = category,
-                                    Name = file.Name,
+                                    Name = displayName,
                                     Description = $"{FileSystemHelper.FormatBytes(file.Length)} ({(string.IsNullOrEmpty(ext) ? "FILE" : ext.ToUpperInvariant().TrimStart('.'))})",
-                                    SuggestionNote = suggestion,
+                                    SuggestionNote = resolvedNote,
                                     Path = file.FullName,
                                     SizeBytes = file.Length,
                                     FileCount = 1,
@@ -219,6 +236,22 @@ public sealed class LargeFilesAndOverviewScanner
                 SafetyLevel.Optional);
         }
 
+        if (fullPath.Contains(@"\huggingface\", StringComparison.OrdinalIgnoreCase))
+        {
+            return ("AI Models (HuggingFace)",
+                "Cached Hugging Face model weights — re-downloadable whenever needed.",
+                SafetyLevel.Optional);
+        }
+
+        if (fullPath.Contains(@"\.lmstudio\", StringComparison.OrdinalIgnoreCase) ||
+            fullPath.Contains(@"\lm-studio\", StringComparison.OrdinalIgnoreCase) ||
+            AiModelExtensions.Contains(ext))
+        {
+            return ("AI Models (Weights)",
+                "Downloaded local AI model weights (.gguf / .safetensors / .onnx) — safe to delete if no longer needed.",
+                SafetyLevel.Optional);
+        }
+
         if (fullPath.Contains(@"\Android\Sdk\", StringComparison.OrdinalIgnoreCase))
         {
             return ("Android SDK Image/Tool",
@@ -272,5 +305,110 @@ public sealed class LargeFilesAndOverviewScanner
         return ($"Other Large File ({scope})",
             "Large data file or package — inspect location before deleting.",
             SafetyLevel.Sensitive);
+    }
+
+    public static Dictionary<string, string> BuildOllamaManifestLookup(string userProfile)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var manifestsRoot = Path.Combine(userProfile, ".ollama", "models", "manifests");
+        if (!Directory.Exists(manifestsRoot)) return map;
+
+        try
+        {
+            foreach (var manifestFile in Directory.EnumerateFiles(manifestsRoot, "*", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    var rel = Path.GetRelativePath(manifestsRoot, manifestFile);
+                    var parts = rel.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+                    // Typical layout: registry.ollama.ai\library\<model>\<tag>
+                    string modelLabel = parts.Length >= 2
+                        ? $"{parts[^2]}:{parts[^1]}"
+                        : Path.GetFileName(manifestFile);
+
+                    using var doc = JsonDocument.Parse(File.ReadAllText(manifestFile));
+                    if (doc.RootElement.TryGetProperty("layers", out var layers) && layers.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var layer in layers.EnumerateArray())
+                        {
+                            if (layer.TryGetProperty("digest", out var digEl))
+                            {
+                                var dig = digEl.GetString()?.Replace(':', '-');
+                                if (!string.IsNullOrWhiteSpace(dig))
+                                {
+                                    map.TryAdd(dig, modelLabel);
+                                }
+                            }
+                        }
+                    }
+
+                    if (doc.RootElement.TryGetProperty("config", out var cfg) &&
+                        cfg.TryGetProperty("digest", out var cfgDig))
+                    {
+                        var dig = cfgDig.GetString()?.Replace(':', '-');
+                        if (!string.IsNullOrWhiteSpace(dig))
+                        {
+                            map.TryAdd(dig, modelLabel);
+                        }
+                    }
+                }
+                catch
+                {
+                    // Skip malformed manifest.
+                }
+            }
+        }
+        catch
+        {
+            // Skip inaccessible manifests directory.
+        }
+
+        return map;
+    }
+
+    public static (string DisplayName, string Note) ResolveAiModelDetails(
+        string fullPath,
+        string fileName,
+        string defaultNote,
+        IReadOnlyDictionary<string, string>? ollamaManifestMap = null)
+    {
+        if (fullPath.Contains(@"\.ollama\models\", StringComparison.OrdinalIgnoreCase))
+        {
+            if (ollamaManifestMap is not null && ollamaManifestMap.TryGetValue(fileName, out var modelName))
+            {
+                return ($"{modelName} (Ollama)", $"Ollama model '{modelName}' — {fileName}");
+            }
+            return ($"Ollama Blob ({(fileName.Length > 18 ? fileName[..18] : fileName)})", defaultNote);
+        }
+
+        const string hfMarker = "models--";
+        int hfIdx = fullPath.IndexOf(hfMarker, StringComparison.OrdinalIgnoreCase);
+        if (hfIdx >= 0)
+        {
+            var tail = fullPath[(hfIdx + hfMarker.Length)..];
+            int slash = tail.IndexOfAny([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]);
+            var repoSegment = slash > 0 ? tail[..slash] : tail;
+            var repoName = repoSegment.Replace("--", "/");
+            if (!string.IsNullOrWhiteSpace(repoName))
+            {
+                return ($"{repoName} ({fileName})", $"Hugging Face model '{repoName}' — {fileName}");
+            }
+        }
+
+        if (fullPath.Contains(@"\lm-studio\", StringComparison.OrdinalIgnoreCase) ||
+            fullPath.Contains(@"\.lmstudio\", StringComparison.OrdinalIgnoreCase))
+        {
+            var parent = Path.GetFileName(Path.GetDirectoryName(fullPath) ?? string.Empty);
+            var grandParent = Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(fullPath) ?? string.Empty) ?? string.Empty);
+            if (!string.IsNullOrWhiteSpace(parent) && !parent.Equals("models", StringComparison.OrdinalIgnoreCase))
+            {
+                var label = string.IsNullOrWhiteSpace(grandParent) || grandParent.Equals("models", StringComparison.OrdinalIgnoreCase)
+                    ? parent
+                    : $"{grandParent}/{parent}";
+                return ($"{label} ({fileName})", $"LM Studio model '{label}' — {fileName}");
+            }
+        }
+
+        return (fileName, defaultNote);
     }
 }

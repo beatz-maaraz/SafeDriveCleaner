@@ -100,7 +100,7 @@ namespace SafeDriveCleaner.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/SafeDriveCleaner;V3.3.0.0;component/views/noticedialog.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/SafeDriveCleaner;V3.3.6.0;component/views/noticedialog.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\Views\NoticeDialog.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -46,6 +46,8 @@ public sealed class V25FeatureTests : IDisposable
 
     [Theory]
     [InlineData(@"C:\Users\Test\.ollama\models\blobs\sha256-abc", ".bin", "AI Models (.ollama)")]
+    [InlineData(@"C:\Users\Test\.cache\huggingface\hub\model.safetensors", ".safetensors", "AI Models (HuggingFace)")]
+    [InlineData(@"C:\Users\Test\Downloads\llama-3-8b.gguf", ".gguf", "AI Models (Weights)")]
     [InlineData(@"C:\Users\Test\AppData\Local\Android\Sdk\system-images\android-35\system.img", ".img", "Android SDK Image/Tool")]
     [InlineData(@"C:\ProgramData\NVIDIA Corporation\Downloader\latest.exe", ".exe", "Driver / OTA Package")]
     [InlineData(@"C:\Downloads\Windows11.iso", ".iso", "Disc Image (ISO/VHD)")]
@@ -156,6 +158,90 @@ public sealed class V25FeatureTests : IDisposable
         var bg = new HistoryKindToBackgroundConverter().Convert("Cleaned", typeof(Brush), null!, CultureInfo.InvariantCulture) as SolidColorBrush;
         Assert.NotNull(fg);
         Assert.NotNull(bg);
+    }
+
+    [Fact]
+    public void RustCoreEngine_FfiMeasuresAndHashesCorrectly()
+    {
+        Assert.True(RustCoreEngine.IsAvailable, $"Expected safedrive_core.dll to load. Engine: {RustCoreEngine.EngineDescription}");
+        Assert.Contains("safedrive_core", RustCoreEngine.EngineDescription);
+
+        var rustDir = Path.Combine(_tempRoot, "rust_bench");
+        Directory.CreateDirectory(rustDir);
+        var fileA = Path.Combine(rustDir, "alpha.bin");
+        var fileB = Path.Combine(rustDir, "beta.bin");
+        var fileC = Path.Combine(rustDir, "unique.bin");
+        byte[] dupBytes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        File.WriteAllBytes(fileA, dupBytes);
+        File.WriteAllBytes(fileB, dupBytes);
+        File.WriteAllBytes(fileC, [99, 98, 97]);
+
+        Assert.True(RustCoreEngine.TryMeasurePath(rustDir, out var bytes, out var count, out var latest));
+        Assert.Equal(23, bytes);
+        Assert.Equal(3, count);
+        Assert.True(latest > DateTime.MinValue);
+
+        var singleHash = RustCoreEngine.TrySha256File(fileA);
+        Assert.NotNull(singleHash);
+        Assert.Equal(64, singleHash!.Length);
+
+        var batch = RustCoreEngine.TryHashFilesParallel([fileA, fileB, fileC]);
+        Assert.NotNull(batch);
+        Assert.Equal(3, batch!.Count);
+        Assert.Equal(singleHash, batch[fileA]);
+        Assert.Equal(singleHash, batch[fileB]);
+        Assert.NotEqual(singleHash, batch[fileC]);
+        Assert.True(RustCoreEngine.TryTrimWorkingSet());
+    }
+
+    [Fact]
+    public void ResolveAiModelDetails_And_FileThumbnailConverter_Work()
+    {
+        var manifestDir = Path.Combine(_tempRoot, ".ollama", "models", "manifests", "registry.ollama.ai", "library", "llama3.2");
+        Directory.CreateDirectory(manifestDir);
+        File.WriteAllText(
+            Path.Combine(manifestDir, "latest"),
+            """{"schemaVersion":2,"layers":[{"digest":"sha256:dde5aa3fc5ff"}]}""");
+
+        var map = LargeFilesAndOverviewScanner.BuildOllamaManifestLookup(_tempRoot);
+        Assert.True(map.TryGetValue("sha256-dde5aa3fc5ff", out var model));
+        Assert.Equal("llama3.2:latest", model);
+
+        var (ollamaName, _) = LargeFilesAndOverviewScanner.ResolveAiModelDetails(
+            Path.Combine(_tempRoot, ".ollama", "models", "blobs", "sha256-dde5aa3fc5ff"),
+            "sha256-dde5aa3fc5ff",
+            "default",
+            map);
+        Assert.Equal("llama3.2:latest (Ollama)", ollamaName);
+
+        var (hfName, _) = LargeFilesAndOverviewScanner.ResolveAiModelDetails(
+            @"C:\Users\Test\.cache\huggingface\hub\models--meta-llama--Llama-3.2-1B\snapshots\1\model.safetensors",
+            "model.safetensors",
+            "default");
+        Assert.Equal("meta-llama/Llama-3.2-1B (model.safetensors)", hfName);
+
+        var sample = Path.Combine(_tempRoot, "preview.txt");
+        File.WriteAllText(sample, "thumbnail test");
+        var thumb = FileThumbnailConverter.LoadShellThumbnail(sample, 32);
+        Assert.NotNull(thumb);
+        Assert.True(thumb!.IsFrozen);
+        FileThumbnailConverter.ClearCache();
+    }
+
+    [Fact]
+    public void UninstallHelpers_NormalizeMsiAndDetectResidues()
+    {
+        var (msiExe, msiArgs) = UninstalledAppDetector.ParseAndNormalizeUninstallCommand("MsiExec.exe /I{12345678-1234-1234-1234-1234567890AB} /qb");
+        Assert.Equal("MsiExec.exe", msiExe);
+        Assert.Contains("/X{12345678-1234-1234-1234-1234567890AB}", msiArgs);
+
+        var installDir = Path.Combine(_tempRoot, "DummyCleanApp");
+        Directory.CreateDirectory(installDir);
+        File.WriteAllBytes(Path.Combine(installDir, "app.dat"), new byte[256]);
+
+        var app = new InstalledAppInfo("DummyCleanApp", "Acme", "Desktop App", installDir, $"\"{installDir}\\uninst.exe\"");
+        var residues = UninstalledAppDetector.FindRelatedAppResidues(app, includeInstallLocationIfExists: true);
+        Assert.Contains(residues, r => r.Path == installDir && r.SizeBytes == 256);
     }
 
     public void Dispose()

@@ -92,10 +92,15 @@ public sealed class DuplicateFinderService
                 progress?.Report($"Hashing size group {processed}/{candidates.Count} ({FileSystemHelper.FormatBytes(size)})...");
 
                 var byHash = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+                var parallelHashes = Helpers.RustCoreEngine.TryHashFilesParallel(filePaths);
                 foreach (var path in filePaths)
                 {
                     ct.ThrowIfCancellationRequested();
-                    var hash = ComputeSha256(path);
+                    string? hash = null;
+                    if (parallelHashes is null || !parallelHashes.TryGetValue(path, out hash))
+                    {
+                        hash = ComputeSha256(path);
+                    }
                     if (hash is null) continue;
 
                     if (!byHash.TryGetValue(hash, out var list))

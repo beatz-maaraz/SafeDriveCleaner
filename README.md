@@ -1,6 +1,6 @@
-# SafeDrive Cleaner v3.3 (Build 3.3.0)
+# SafeDrive Cleaner v3.3.6 (Build 3.3.6)
 
-**SafeDrive Cleaner** is a native Windows 11 desktop utility built with **.NET 10 WPF + WinForms Tray**, designed to safely analyze `C:\` disk usage, surface developer/IDE/system bloat, clean temporary files with mandatory safety confirmation, manage installed apps and matched setup installers, and run with a low-RAM startup footprint.
+**SafeDrive Cleaner** is a hybrid **Rust Native Core (`safedrive_core.dll`) + .NET 10 WPF & WinForms Tray** Windows 11 desktop utility, designed to safely analyze `C:\` disk usage with multi-core NTFS scanning (`jwalk`) and parallel SHA-256 hashing (`rayon` + `sha2`), surface developer/IDE/system bloat, clean temporary files with mandatory safety confirmation, manage installed apps and matched setup installers, and run with a low-RAM startup footprint.
 
 ---
 
@@ -150,6 +150,6 @@ dotnet publish .\SafeDriveCleaner.csproj -c Release -r win-x64 --self-contained 
 ```
 
 ### Installer Output
-- **Project Installer**: `Step-by-step installer\SafeDriveCleanerSetup-3.3.0.exe`
-- **Desktop Installer**: `C:\Users\Beatz-Elitzz\Desktop\Step-by-step installer\SafeDriveCleanerSetup-3.3.0.exe`
+- **Project Installer**: `Step-by-step installer\SafeDriveCleanerSetup-3.3.6.exe`
+- **Desktop Installer**: `C:\Users\Beatz-Elitzz\Desktop\Step-by-step installer\SafeDriveCleanerSetup-3.3.6.exe`
 - **Wizard Flow (`SafeDriveCleaner.iss`)**: Welcome (with custom sidebar graphic) → Destination Folder → Start Menu Folder → Desktop Shortcut Task → Ready to Install → Progress → Completion.

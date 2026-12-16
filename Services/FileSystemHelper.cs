@@ -102,6 +102,12 @@ public static class FileSystemHelper
             return (0, 0, DateTime.MinValue);
         }
 
+        if (!ct.IsCancellationRequested &&
+            Helpers.RustCoreEngine.TryMeasurePath(path, out var rustBytes, out var rustFiles, out var rustLatest))
+        {
+            return (rustBytes, rustFiles, rustLatest > latest ? rustLatest : latest);
+        }
+
         var enumOptions = new EnumerationOptions
         {
             RecurseSubdirectories = true,

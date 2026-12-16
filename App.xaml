@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="clr-namespace:SafeDriveCleaner.Converters"
+             xmlns:helpers="clr-namespace:SafeDriveCleaner.Helpers"
              Startup="Application_Startup">
     <Application.Resources>
         <conv:SafetyToForegroundConverter x:Key="SafetyFgConverter"/>
@@ -9,6 +10,7 @@
         <conv:TreeTagToForegroundConverter x:Key="TreeTagFgConverter"/>
         <conv:TreeTagToBackgroundConverter x:Key="TreeTagBgConverter"/>
         <conv:AppIconConverter x:Key="AppIconConverter"/>
+        <conv:FileThumbnailConverter x:Key="FileThumbConverter"/>
         <conv:GlyphToGeometryConverter x:Key="GlyphToGeoConverter"/>
         <conv:HistoryKindToForegroundConverter x:Key="HistoryKindFgConverter"/>
         <conv:HistoryKindToBackgroundConverter x:Key="HistoryKindBgConverter"/>
@@ -173,9 +175,11 @@
             </Setter>
         </Style>
 
-        <!-- Single-Checkbox Centered Cell Style (no extra right margin) -->
+        <!-- Single-Checkbox Centered Cell Style (direct toggle on press) -->
         <Style x:Key="CellCheckBoxStyle" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ClickMode" Value="Press"/>
+            <Setter Property="Focusable" Value="False"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -446,6 +450,11 @@
             </Setter>
         </Style>
 
+        <!-- Smooth Wheel ScrollViewer -->
+        <Style TargetType="ScrollViewer">
+            <Setter Property="helpers:SmoothScrollHelper.EnableSmoothScroll" Value="True"/>
+        </Style>
+
         <Style x:Key="SearchTextBoxStyle" TargetType="TextBox">
             <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
             <Setter Property="Foreground" Value="{DynamicResource FgPrimary}"/>
@@ -471,16 +480,13 @@
                                     <ColumnDefinition Width="34"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Path Grid.Column="0"
-                                      Data="M 10,3 A 7,7 0 1 0 10,17 A 7,7 0 1 0 10,3 M 15.5,15.5 L 20,20"
-                                      Stroke="{DynamicResource FgSecondary}"
-                                      StrokeThickness="2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      Width="13" Height="13"
-                                      Stretch="Uniform"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="0"
+                                           Text="&#xE721;"
+                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="13.5"
+                                           Foreground="{DynamicResource FgSecondary}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
                                 <TextBlock x:Name="Placeholder"
                                            Grid.Column="1"
                                            Text="{TemplateBinding Tag}"

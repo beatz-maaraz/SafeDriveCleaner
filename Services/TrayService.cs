@@ -38,7 +38,7 @@ public sealed class TrayService : IDisposable
         _notifyIcon = new Forms.NotifyIcon
         {
             Icon = _appIcon ?? SystemIcons.Shield,
-            Text = "SafeDrive Cleaner v3.3",
+            Text = "SafeDrive Cleaner",
             Visible = true
         };
 
@@ -88,9 +88,10 @@ public sealed class TrayService : IDisposable
         flyout.Activate();
     }
 
-    public void ShowNotification(string title, string message, Forms.ToolTipIcon icon = Forms.ToolTipIcon.Info)
+    public void ShowNotification(string title, string message, Forms.ToolTipIcon icon = Forms.ToolTipIcon.None)
     {
-        _notifyIcon.ShowBalloonTip(3500, title, message, icon);
+        _notifyIcon.BalloonTipIcon = icon;
+        _notifyIcon.ShowBalloonTip(2800, title, message, icon);
     }
 
     private static Icon? LoadEmbeddedIcon()

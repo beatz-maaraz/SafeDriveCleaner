@@ -5,7 +5,10 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using SafeDriveCleaner.Helpers;
 using SafeDriveCleaner.Models;
 using SafeDriveCleaner.Services;
@@ -59,7 +62,13 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _settings = SettingsService.Load();
-        NativeWindowHelper.ApplyWindows11Frame(this, _settings.IsDarkTheme);
+        NativeWindowHelper.ApplyWindows11Frame(this, _settings.IsDarkTheme, customBorder: true);
+        StateChanged += (_, _) =>
+        {
+            bool max = WindowState == WindowState.Maximized;
+            MaximizeGlyph.Text = max ? "\uE923" : "\uE922";
+            WindowShellRoot.Margin = max ? new Thickness(7) : new Thickness(0);
+        };
 
         DriveTree.ItemsSource = _treeRoots;
         CacheGrid.ItemsSource = _cacheItems;
@@ -85,8 +94,9 @@ public partial class MainWindow : Window
             isDarkTheme: _settings.IsDarkTheme);
 
         LoadSettingsIntoUi();
+        EngineStatusText.Text = $"Scan Engine: {Helpers.RustCoreEngine.EngineDescription}";
         Loaded += OnWindowLoaded;
-        AddLog("SafeDrive Cleaner v3.3 ready.", "System");
+        AddLog($"SafeDrive Cleaner ready. Engine: {Helpers.RustCoreEngine.EngineDescription}", "System");
     }
 
     private async void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -114,7 +124,8 @@ public partial class MainWindow : Window
         };
         PlayPageTransition();
 
-        bool loadedFromCache = _settings.UseCachedReportOnStartup && TryLoadCachedReport();
+        _settings.UseCachedReportOnStartup = true;
+        bool loadedFromCache = TryLoadCachedReport();
 
         if (!loadedFromCache && _settings.AutoScanOnStartup)
         {
@@ -156,6 +167,7 @@ public partial class MainWindow : Window
         _ramTimer?.Stop();
         _trayService.Dispose();
         Converters.AppIconConverter.ClearCache();
+        Converters.FileThumbnailConverter.ClearCache();
         Application.Current.Shutdown();
     }
 
@@ -166,14 +178,16 @@ public partial class MainWindow : Window
             e.Cancel = true;
             Hide();
             Converters.AppIconConverter.ClearCache();
+            Converters.FileThumbnailConverter.ClearCache();
             if (_settings.AutoTrimMemory) MemoryManager.TrimMemory(compactLargeObjectHeap: true);
-            _trayService.ShowNotification("SafeDrive Cleaner", "Minimized to the system tray with low RAM footprint.");
+            _trayService.ShowNotification("SafeDrive Cleaner", "Running in the system tray.", System.Windows.Forms.ToolTipIcon.None);
             return;
         }
 
         _ramTimer?.Stop();
         _trayService.Dispose();
         Converters.AppIconConverter.ClearCache();
+        Converters.FileThumbnailConverter.ClearCache();
         base.OnClosing(e);
     }
 
@@ -192,7 +206,6 @@ public partial class MainWindow : Window
             SetAlwaysAskToggle.IsChecked = _settings.AlwaysAskConfirmation;
             SetExtraSensitiveToggle.IsChecked = _settings.RequireExtraCheckForSensitive;
             SetSkipLockedToggle.IsChecked = _settings.SkipLockedFilesSilently;
-            SetCachedReportToggle.IsChecked = _settings.UseCachedReportOnStartup;
             SetAutoTrimMemoryToggle.IsChecked = _settings.AutoTrimMemory;
 
             SelectComboByTag(SetDupMinCombo, _settings.DuplicateMinSizeMb);
@@ -245,7 +258,7 @@ public partial class MainWindow : Window
         _settings.AlwaysAskConfirmation = SetAlwaysAskToggle.IsChecked == true;
         _settings.RequireExtraCheckForSensitive = SetExtraSensitiveToggle.IsChecked == true;
         _settings.SkipLockedFilesSilently = SetSkipLockedToggle.IsChecked == true;
-        _settings.UseCachedReportOnStartup = SetCachedReportToggle.IsChecked == true;
+        _settings.UseCachedReportOnStartup = true;
         _settings.AutoTrimMemory = SetAutoTrimMemoryToggle.IsChecked == true;
 
         if (SetDupMinCombo.SelectedItem is ComboBoxItem dupItem && int.TryParse(dupItem.Tag?.ToString(), out var dMb))
@@ -258,7 +271,7 @@ public partial class MainWindow : Window
         if (themeChanged)
         {
             App.ApplyThemeResources(_settings.IsDarkTheme);
-            NativeWindowHelper.SetTitleBarTheme(this, _settings.IsDarkTheme);
+            NativeWindowHelper.ApplyWindows11Frame(this, _settings.IsDarkTheme, customBorder: true);
             _trayService.ApplyTheme(_settings.IsDarkTheme);
         }
         StatusText.Text = "Settings saved.";
@@ -363,23 +376,21 @@ public partial class MainWindow : Window
         if (summary.IsAdmin)
         {
             AdminBadgeText.Text = "Administrator";
-            var accent = Application.Current.Resources["AccentBrush"] as System.Windows.Media.Brush;
+            var accent = Application.Current.Resources["AccentBrush"] as Brush;
             if (accent is not null)
             {
-                AdminShieldPath.Stroke = accent;
-                AdminShieldPath.Fill = accent;
+                AdminShieldPath.Foreground = accent;
             }
             RestartAdminButton.Visibility = Visibility.Collapsed;
         }
         else
         {
             AdminBadgeText.Text = "Standard User";
-            var sec = Application.Current.Resources["FgSecondary"] as System.Windows.Media.Brush;
+            var sec = Application.Current.Resources["FgSecondary"] as Brush;
             if (sec is not null)
             {
-                AdminShieldPath.Stroke = sec;
+                AdminShieldPath.Foreground = sec;
             }
-            AdminShieldPath.Fill = System.Windows.Media.Brushes.Transparent;
             RestartAdminButton.Visibility = Visibility.Visible;
         }
     }
@@ -448,11 +459,22 @@ public partial class MainWindow : Window
         }
     }
 
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e)
+        => WindowState = WindowState.Minimized;
+
+    private void MaximizeRestoreWindow_Click(object sender, RoutedEventArgs e)
+        => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e)
+        => Close();
+
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded || sender is not RadioButton rb || rb.Tag is null) return;
+        int idx = Convert.ToInt32(rb.Tag);
         AnimateNavPill(rb, immediate: false);
-        SwitchToTab(Convert.ToInt32(rb.Tag));
+        // Defer view visibility switch by one dispatcher turn so the pill animation submits to the composition thread smoothly without frame stutter.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () => SwitchToTab(idx));
     }
 
     private RadioButton? GetCheckedNavButton()
@@ -471,21 +493,24 @@ public partial class MainWindow : Window
 
             if (immediate)
             {
-                PillSlide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+                PillSlide.BeginAnimation(TranslateTransform.YProperty, null);
                 PillSlide.Y = targetY;
                 return;
             }
 
-            var slideAnim = new DoubleAnimation(targetY, TimeSpan.FromMilliseconds(260))
+            double currentY = PillSlide.Y;
+            var slideAnim = new DoubleAnimation(currentY, targetY, TimeSpan.FromMilliseconds(200))
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             };
-            PillSlide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideAnim);
+            Timeline.SetDesiredFrameRate(slideAnim, 120);
+            PillSlide.BeginAnimation(TranslateTransform.YProperty, slideAnim, HandoffBehavior.SnapshotAndReplace);
 
             var stretchAnim = new DoubleAnimationUsingKeyFrames();
-            stretchAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.45, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110))));
-            stretchAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(260))));
-            PillStretch.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, stretchAnim);
+            stretchAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.26, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(85))));
+            stretchAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200))));
+            Timeline.SetDesiredFrameRate(stretchAnim, 120);
+            PillStretch.BeginAnimation(ScaleTransform.ScaleYProperty, stretchAnim, HandoffBehavior.SnapshotAndReplace);
         }
         catch
         {
@@ -1065,16 +1090,38 @@ public partial class MainWindow : Window
 
     private void ApplyCacheFilter()
     {
-        var filtered = _allCacheItems.Where(item => _cacheFilter switch
+        var query = CacheSearchBox?.Text?.Trim() ?? string.Empty;
+        var filtered = _allCacheItems.Where(item =>
         {
-            "Temp" => item.Safety == SafetyLevel.ZeroRisk || item.Category.Contains("Temp", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Updater", StringComparison.OrdinalIgnoreCase),
-            "BrowserGpu" => item.Category.Contains("Browser", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("GPU", StringComparison.OrdinalIgnoreCase),
-            "Dev" => item.Category.Contains("Dev", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("IDE", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Build", StringComparison.OrdinalIgnoreCase),
-            "Optional" => item.Category.Contains("Optional", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Recycle", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Deep Scan", StringComparison.OrdinalIgnoreCase),
-            _ => true
-        });
+            bool catOk = _cacheFilter switch
+            {
+                "Temp" => item.Safety == SafetyLevel.ZeroRisk || item.Category.Contains("Temp", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Updater", StringComparison.OrdinalIgnoreCase),
+                "BrowserGpu" => item.Category.Contains("Browser", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("GPU", StringComparison.OrdinalIgnoreCase),
+                "Dev" => item.Category.Contains("Dev", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("IDE", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Build", StringComparison.OrdinalIgnoreCase),
+                "Optional" => item.Category.Contains("Optional", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Recycle", StringComparison.OrdinalIgnoreCase) || item.Category.Contains("Deep Scan", StringComparison.OrdinalIgnoreCase),
+                _ => true
+            };
+            if (!catOk) return false;
+            if (string.IsNullOrEmpty(query)) return true;
+
+            return item.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.Category.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.Path.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.SuggestionNote.Contains(query, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
+
         _cacheItems.ReplaceAll(filtered);
+        if (CacheSummaryChip is not null)
+        {
+            CacheSummaryChip.Text = $"{_allCacheItems.Count} items ({FileSystemHelper.FormatBytes(_allCacheItems.Sum(i => i.SizeBytes))})";
+        }
         UpdateSelectionSummaries();
+    }
+
+    private void CacheSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ApplyCacheFilter();
     }
 
     private void UpdateCacheSummaryBanner()
@@ -1146,7 +1193,7 @@ public partial class MainWindow : Window
         ApplyOrphanFilter();
 
         var totalBytes = _allOrphanViewItems.Sum(i => i.SizeBytes);
-        OrphanSummaryText.Text = $"{audit.InstalledApps.Count} installed app(s) · {audit.OrphanedFolders.Count} leftover(s) · {matchedExes.Count} matched setup EXE(s) · {extraItems.Count} extra app item(s).";
+        OrphanSummaryText.Text = $"{audit.InstalledApps.Count} apps · {audit.OrphanedFolders.Count} leftover · {matchedExes.Count} setups · {extraItems.Count} caches";
         StatusText.Text = $"Apps & Leftovers: {audit.InstalledApps.Count} installed, {_allOrphanViewItems.Count} cleanup candidate(s) ({FileSystemHelper.FormatBytes(totalBytes)}).";
         AddLog($"Scanned Apps & EXEs: {audit.InstalledApps.Count} installed, {audit.OrphanedFolders.Count} leftover(s), {matchedExes.Count} setup EXE(s), {extraItems.Count} extra item(s).");
     }
@@ -1167,15 +1214,38 @@ public partial class MainWindow : Window
 
     private void ApplyOrphanFilter()
     {
-        var filtered = _allOrphanViewItems.Where(item => _orphanFilter switch
+        var query = OrphanSearchBox?.Text?.Trim() ?? string.Empty;
+        var filtered = _allOrphanViewItems.Where(item =>
         {
-            "Leftover" => item.Category.StartsWith("Leftover", StringComparison.OrdinalIgnoreCase),
-            "Setup" => item.Category.StartsWith("Setup EXE", StringComparison.OrdinalIgnoreCase),
-            "Extra" => item.Category.StartsWith("Extra App", StringComparison.OrdinalIgnoreCase),
-            _ => true
-        });
+            bool catOk = _orphanFilter switch
+            {
+                "Leftover" => item.Category.StartsWith("Leftover", StringComparison.OrdinalIgnoreCase),
+                "Setup" => item.Category.StartsWith("Setup EXE", StringComparison.OrdinalIgnoreCase),
+                "Extra" => item.Category.StartsWith("Extra App", StringComparison.OrdinalIgnoreCase),
+                _ => true
+            };
+            if (!catOk) return false;
+            if (string.IsNullOrEmpty(query)) return true;
+
+            return item.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.Category.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.Path.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.SuggestionNote.Contains(query, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
+
         _orphanItems.ReplaceAll(filtered);
+        if (OrphanCleanupCountText is not null)
+        {
+            var shownBytes = filtered.Sum(i => i.SizeBytes);
+            OrphanCleanupCountText.Text = $"{filtered.Count} items ({FileSystemHelper.FormatBytes(shownBytes)})";
+        }
         UpdateSelectionSummaries();
+    }
+
+    private void OrphanSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ApplyOrphanFilter();
     }
 
     private void OrphanFilter_Changed(object sender, RoutedEventArgs e)
@@ -1228,88 +1298,131 @@ public partial class MainWindow : Window
     {
         if (InstalledAppsGrid.SelectedItem is not InstalledAppInfo app) return;
 
-        if (string.IsNullOrWhiteSpace(app.UninstallCommand))
+        bool isStoreApp = app.Source.Equals("Store App", StringComparison.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(app.UninstallCommand) && !isStoreApp)
         {
-            if (app.Source.Equals("Store App", StringComparison.OrdinalIgnoreCase))
-            {
-                Process.Start(new ProcessStartInfo { FileName = "ms-settings:appsfeatures", UseShellExecute = true });
-                StatusText.Text = $"Opened Windows Apps & Features for {app.Name}.";
-            }
+            NoticeDialog.ShowNotice(this, "Uninstaller Unavailable", $"No registered uninstaller was found for {app.Name}.", NoticeKind.Warning, _settings.IsDarkTheme);
             return;
         }
 
-        var confirm = MessageBox.Show(
-            this,
-            $"Launch the official uninstaller for '{app.Name}'?\n\nPublisher: {app.Publisher}\nCommand: {app.UninstallCommand}",
-            "Uninstall Installed App",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-
-        if (confirm != MessageBoxResult.Yes) return;
-
+        List<CleanupCandidate> preResidues = [];
         try
         {
-            var (exePath, args) = ParseUninstallCommand(app.UninstallCommand);
-            if (string.IsNullOrWhiteSpace(exePath))
-            {
-                NoticeDialog.ShowNotice(this, "Uninstaller Unavailable", $"Could not parse uninstall command for {app.Name}.", NoticeKind.Warning, _settings.IsDarkTheme);
-                return;
-            }
+            preResidues = await Task.Run(() => UninstalledAppDetector.FindRelatedAppResidues(app, includeInstallLocationIfExists: false));
+        }
+        catch
+        {
+            // Continue smoothly if pre-scan hits restricted dirs.
+        }
 
-            AddLog($"Launching uninstaller for {app.Name}: {exePath} {args}");
-            using var proc = Process.Start(new ProcessStartInfo
-            {
-                FileName = exePath,
-                Arguments = args,
-                UseShellExecute = true
-            });
+        var dialog = new UninstallConfirmDialog(app, preResidues, _settings.IsDarkTheme) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
 
-            if (proc is not null)
+        bool uninstallLaunched = false;
+        try
+        {
+            if (isStoreApp && string.IsNullOrWhiteSpace(app.UninstallCommand))
             {
-                StatusText.Text = $"Waiting for {app.Name} uninstaller to complete...";
-                await proc.WaitForExitAsync();
-                await RunBusyAsync("Refreshing installed apps and leftover folders...", async (progress, ct) =>
+                AddLog($"Uninstalling Store app {app.Name} via Appx...");
+                StatusText.Text = $"Uninstalling {app.Name}...";
+                var psExit = await Task.Run(() =>
                 {
-                    await ScanOrphansInternalAsync(progress, ct);
+                    using var ps = Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = $"-NoProfile -NonInteractive -Command \"Get-AppxPackage -Name '{app.Name.Replace("'", "''")}' | Remove-AppxPackage\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    });
+                    ps?.WaitForExit();
+                    return ps?.ExitCode ?? -1;
                 });
+
+                if (psExit != 0)
+                {
+                    Process.Start(new ProcessStartInfo { FileName = "ms-settings:appsfeatures", UseShellExecute = true });
+                    StatusText.Text = $"Opened Windows Apps & Features for {app.Name}.";
+                }
+                else
+                {
+                    uninstallLaunched = true;
+                }
             }
+            else
+            {
+                var (exePath, args) = UninstalledAppDetector.ParseAndNormalizeUninstallCommand(app.UninstallCommand);
+                if (string.IsNullOrWhiteSpace(exePath))
+                {
+                    NoticeDialog.ShowNotice(this, "Uninstaller Unavailable", $"Could not parse uninstall command for {app.Name}.", NoticeKind.Warning, _settings.IsDarkTheme);
+                    return;
+                }
+
+                AddLog($"Launching uninstaller for {app.Name}: {exePath} {args}");
+                StatusText.Text = $"Uninstalling {app.Name}...";
+                Process? proc = null;
+                try
+                {
+                    proc = Process.Start(new ProcessStartInfo
+                    {
+                        FileName = exePath,
+                        Arguments = args,
+                        UseShellExecute = true
+                    });
+                }
+                catch (Win32Exception ex) when (ex.NativeErrorCode == 740) // ERROR_ELEVATION_REQUIRED
+                {
+                    proc = Process.Start(new ProcessStartInfo
+                    {
+                        FileName = exePath,
+                        Arguments = args,
+                        UseShellExecute = true,
+                        Verb = "runas"
+                    });
+                }
+
+                if (proc is not null)
+                {
+                    using (proc)
+                    {
+                        await proc.WaitForExitAsync();
+                    }
+                    await Task.Delay(600);
+                    uninstallLaunched = true;
+                }
+            }
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) // UAC cancelled
+        {
+            NoticeDialog.ShowNotice(this, "Uninstall Cancelled", $"Administrator elevation for {app.Name} was cancelled.", NoticeKind.Warning, _settings.IsDarkTheme);
+            return;
         }
         catch (Exception ex)
         {
             NoticeDialog.ShowNotice(this, "Uninstall Failed", $"Could not launch uninstaller for {app.Name}:\n{ex.Message}", NoticeKind.Error, _settings.IsDarkTheme);
+            return;
         }
-    }
 
-    private static (string FileName, string Arguments) ParseUninstallCommand(string raw)
-    {
-        var trimmed = raw.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return (string.Empty, string.Empty);
+        if (!uninstallLaunched) return;
 
-        if (trimmed.StartsWith('"'))
+        await RunBusyAsync($"Refreshing apps & scanning leftovers for {app.Name}...", async (progress, ct) =>
         {
-            int endQuote = trimmed.IndexOf('"', 1);
-            if (endQuote > 1)
-            {
-                var file = trimmed[1..endQuote];
-                var args = trimmed[(endQuote + 1)..].Trim();
-                return (file, args);
-            }
-        }
+            await ScanOrphansInternalAsync(progress, ct);
+        });
 
-        int exeIdx = trimmed.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-        if (exeIdx >= 0)
+        if (!dialog.CleanLeftoversAfterUninstall) return;
+
+        var postResidues = await Task.Run(() => UninstalledAppDetector.FindRelatedAppResidues(app, includeInstallLocationIfExists: true));
+        if (postResidues.Count == 0)
         {
-            int split = exeIdx + 4;
-            return (trimmed[..split].Trim(), trimmed[split..].Trim());
+            StatusText.Text = $"{app.Name} uninstalled cleanly with no leftover files detected.";
+            AddLog($"Uninstalled {app.Name} cleanly (no leftover files found).");
+            return;
         }
 
-        int firstSpace = trimmed.IndexOf(' ');
-        if (firstSpace > 0)
-        {
-            return (trimmed[..firstSpace], trimmed[(firstSpace + 1)..].Trim());
-        }
+        var confirmClean = new ConfirmationDialog(postResidues, _settings.IsDarkTheme, _settings.RequireExtraCheckForSensitive) { Owner = this };
+        if (confirmClean.ShowDialog() != true || confirmClean.ApprovedItems.Count == 0) return;
 
-        return (trimmed, string.Empty);
+        await ExecuteApprovedCleanupAsync(confirmClean.ApprovedItems, ScanOrphansInternalAsync);
     }
 
     private async void ScanLargeAndOverview_Click(object sender, RoutedEventArgs e)
@@ -1337,21 +1450,49 @@ public partial class MainWindow : Window
 
     private void ApplyLargeFilter()
     {
-        var filtered = _allLargeItems.Where(item => _largeFilter switch
+        var query = LargeSearchBox?.Text?.Trim() ?? string.Empty;
+        var filtered = _allLargeItems.Where(item =>
         {
-            "System" => item.Category.Contains("AI Models", StringComparison.OrdinalIgnoreCase)
-                        || item.Category.Contains("Android", StringComparison.OrdinalIgnoreCase)
-                        || item.Category.Contains("Driver", StringComparison.OrdinalIgnoreCase)
-                        || item.Category.Contains("System", StringComparison.OrdinalIgnoreCase)
-                        || item.Category.Contains("Logs", StringComparison.OrdinalIgnoreCase),
-            "Installer" => item.Category.Contains("Installer", StringComparison.OrdinalIgnoreCase)
-                           || item.Category.Contains("Disc Image", StringComparison.OrdinalIgnoreCase),
-            "Personal" => item.Category.Contains("Video", StringComparison.OrdinalIgnoreCase)
-                          || item.Category.Contains("Other", StringComparison.OrdinalIgnoreCase),
-            _ => true
-        });
+            bool catOk = _largeFilter switch
+            {
+                "AiModels" => item.Category.Contains("AI Model", StringComparison.OrdinalIgnoreCase),
+                "System" => item.Category.Contains("AI Model", StringComparison.OrdinalIgnoreCase)
+                            || item.Category.Contains("Android", StringComparison.OrdinalIgnoreCase)
+                            || item.Category.Contains("Driver", StringComparison.OrdinalIgnoreCase)
+                            || item.Category.Contains("System", StringComparison.OrdinalIgnoreCase)
+                            || item.Category.Contains("Logs", StringComparison.OrdinalIgnoreCase),
+                "Installer" => item.Category.Contains("Installer", StringComparison.OrdinalIgnoreCase)
+                               || item.Category.Contains("Disc Image", StringComparison.OrdinalIgnoreCase),
+                "Personal" => item.Category.Contains("Video", StringComparison.OrdinalIgnoreCase)
+                              || item.Category.Contains("Other", StringComparison.OrdinalIgnoreCase),
+                _ => true
+            };
+            if (!catOk) return false;
+            if (string.IsNullOrEmpty(query)) return true;
+
+            return item.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.Category.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.Path.Contains(query, StringComparison.OrdinalIgnoreCase)
+                   || item.SuggestionNote.Contains(query, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
+
         _largeItems.ReplaceAll(filtered);
+        if (LargeSummaryChip is not null)
+        {
+            var allBytes = _allLargeItems.Sum(i => i.SizeBytes);
+            var aiItems = _allLargeItems.Where(i => i.Category.Contains("AI Model", StringComparison.OrdinalIgnoreCase)).ToList();
+            var aiBytes = aiItems.Sum(i => i.SizeBytes);
+            LargeSummaryChip.Text = aiItems.Count > 0
+                ? $"{_allLargeItems.Count} files ({FileSystemHelper.FormatBytes(allBytes)}) · AI Models: {aiItems.Count} ({FileSystemHelper.FormatBytes(aiBytes)})"
+                : $"{_allLargeItems.Count} files ({FileSystemHelper.FormatBytes(allBytes)})";
+        }
         UpdateSelectionSummaries();
+    }
+
+    private void LargeSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ApplyLargeFilter();
     }
 
     private void LargeFilter_Changed(object sender, RoutedEventArgs e)
@@ -1390,6 +1531,7 @@ public partial class MainWindow : Window
             RefreshAppOverlaps();
 
             var wasted = groups.Sum(g => g.WastedBytes);
+            DupSummaryChip.Text = $"{groups.Count} groups ({FileSystemHelper.FormatBytes(wasted)})";
             DuplicateSummaryBanner.Text = groups.Count == 0
                 ? $"No duplicate files >= {_settings.DuplicateMinSizeMb} MB found. ({_appOverlaps.Count} app/SDK overlap(s) listed below.)"
                 : $"{groups.Count} duplicate file group(s) ({FileSystemHelper.FormatBytes(wasted)} extra) + {_appOverlaps.Count} app/SDK overlap(s).";
@@ -1399,6 +1541,30 @@ public partial class MainWindow : Window
     }
 
     private void ItemCheck_Click(object sender, RoutedEventArgs e) => UpdateSelectionSummaries();
+
+    private void DataGridRow_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not DataGridRow row) return;
+
+        // Avoid double-toggling when clicking directly on an interactive CheckBox or Button.
+        DependencyObject? cur = e.OriginalSource as DependencyObject;
+        while (cur is not null && !ReferenceEquals(cur, row))
+        {
+            if (cur is CheckBox or ButtonBase) return;
+            cur = VisualTreeHelper.GetParent(cur);
+        }
+
+        if (row.Item is CleanupCandidate candidate)
+        {
+            candidate.IsSelected = !candidate.IsSelected;
+            UpdateSelectionSummaries();
+        }
+        else if (row.Item is DuplicateFileItem dup)
+        {
+            dup.IsSelected = !dup.IsSelected;
+            UpdateSelectionSummaries();
+        }
+    }
 
     private void CandidateGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -1464,9 +1630,21 @@ public partial class MainWindow : Window
         UpdateSelectionSummaries();
     }
 
+    private void SelectAllLarge_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in _largeItems) item.IsSelected = true;
+        UpdateSelectionSummaries();
+    }
+
     private void ClearLargeSelection_Click(object sender, RoutedEventArgs e)
     {
         foreach (var item in _allLargeItems) item.IsSelected = false;
+        UpdateSelectionSummaries();
+    }
+
+    private void SelectAllDuplicates_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in _duplicateItems) item.IsSelected = true;
         UpdateSelectionSummaries();
     }
 
